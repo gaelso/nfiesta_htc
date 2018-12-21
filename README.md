@@ -6,7 +6,8 @@ PostgreSQL extension containing user-defined aggregate function implementing Hor
 
 ## prerequisites
 
-Instructions are valid for Debian Stretch although it should be fine with any Linux. It is also possible to compile and use in MS Windows using MSVC.
+Instructions are valid for Debian Stretch although it should be fine with any Linux. 
+It is also possible to compile and use on MS Windows using MSVC.
 
 ```bash
 apt update && apt install -y --no-install-recommends \
