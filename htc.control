@@ -1,0 +1,5 @@
+# htc extension
+comment = 'extension for computing estimates using Horvitz-Thompson Continuous theorem'
+default_version = '1.0'
+module_pathname = '$libdir/htc'
+relocatable = true

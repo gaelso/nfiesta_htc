@@ -1,0 +1,22 @@
+image: registry.gitlab.com/nfiesta/nfiesta_htc
+
+stages:
+  - build
+  - test
+
+build1:
+  stage: build
+  script: 
+    - echo "Building the app"
+    - make
+  artifacts:
+    paths:
+      - htc.so
+
+test1:
+  stage: test
+  script:
+    - service postgresql start
+    - su postgres -c 'psql -c "create role vagrant superuser login;"'
+    - make install
+    - sudo -u vagrant make installcheck

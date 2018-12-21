@@ -1,0 +1,53 @@
+
+
+with w_data as (
+        select 
+                ARRAY[1,2,3,4] as cluster_id,
+                ARRAY[1.1, 2.2, 3.3, 4.4] as ldsity,
+                ARRAY[0.75, 0.65, 0.55, 0.45] as sweight
+)
+, w_data_agg as (
+        select 
+                cluster_id as cluster_id_vec,
+                ldsity as ldsity_vec,
+                sweight as sweight_vec,
+                123.456 as stratum_area,
+                75 as stratum_sweight_sum,
+                100 as ssize
+        from w_data 
+)
+--------------------------------SQL implementation
+, w_data_unnest as (
+	select 
+	unnest(cluster_id_vec) as cid,
+	unnest(ldsity_vec) as ldsity,
+	unnest(sweight_vec) as sweight,
+	stratum_area, stratum_sweight_sum, ssize from w_data_agg
+)
+, w_data_pi as (
+	select *, stratum_sweight_sum / (stratum_area * sweight) as pi from w_data_unnest
+)
+, w_sumA as (
+	select sum((ldsity / pi)) as point, sum((ldsity / pi)^2) as sumA from w_data_pi 
+)
+, w_sumB as (
+	select sum(
+			data_x.ldsity * data_y.ldsity * 
+			((
+			(((data_x.ssize-1) * data_x.stratum_sweight_sum^2) / (data_x.ssize * data_x.stratum_area^2 * data_x.sweight * data_y.sweight))
+				- data_x.pi * data_y.pi
+			)/(
+			(((data_x.ssize-1) * data_x.stratum_sweight_sum^2) / (data_x.ssize * data_x.stratum_area^2 * data_x.sweight * data_y.sweight))
+				* data_x.pi * data_y.pi)
+			)
+		) as sumB
+		from w_data_pi as data_x, w_data_pi as data_y where data_x.cid != data_y.cid
+)
+select 
+	'SQL implementation' as implementation, 
+	point, sumA + sumB as var from w_sumA, w_sumB
+union all
+--------------------------------C implementation
+select 
+	'C implementation' as implementation, 
+	(htc_compute(cluster_id_vec, ldsity_vec, sweight_vec, stratum_area, stratum_sweight_sum, ssize)).* from w_data_agg;
