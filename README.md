@@ -47,7 +47,7 @@ command needs to be run with PostgreSQL superuser (to be able to drop and recrea
 
 # further documentation
 
-* https://wiki.postgresql.org/wiki/Regression\_test\_authoring
+* https://wiki.postgresql.org/wiki/Regression_test_authoring
 * http://www.postgresql.org/docs/devel/static/xfunc-c.html
 * http://www.postgresql.org/docs/devel/static/extend-pgxs.html
 * http://www.postgresql.org/docs/devel/static/extend-extensions.html
