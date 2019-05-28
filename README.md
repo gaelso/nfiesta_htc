@@ -9,7 +9,7 @@ PostgreSQL extension containing user-defined aggregate function implementing Hor
 Instructions are valid for Debian Stretch although it should be fine with any Linux.
 See [Dockerfile example](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L19).
 
-We will need to instal several dependencies by command:
+We will need to instal several dependencies by commands:
 ```bash
 sudo apt update && sudo apt full-upgrade -y
 sudo apt update && sudo apt install -y --no-install-recommends wget gnupg ca-certificates
