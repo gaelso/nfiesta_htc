@@ -86,11 +86,6 @@ sudo make install
 psql -c 'alter extension htc update to ...;'
 ```
 
-install new changescripts.
-
-```bash
-sudo make install
-```
 # further documentation
 
 * see regression tests in [htc.sql](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/sql/htc.sql) and [htc_random.sql](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/sql/htc_random.sql)
