@@ -12,7 +12,7 @@ See [Dockerfile example](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/D
 We will need to instal several dependencies by command:
 ```bash
 sudo apt update && sudo apt full-upgrade -y
-sudo apt update && sudo apt install -y --no-install-recommends wget gnupg
+sudo apt update && sudo apt install -y --no-install-recommends wget gnupg ca-certificates
 
 # add pgdg repository
 sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ stretch-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
@@ -56,7 +56,7 @@ make
 
 Installation itself is done by command
 ```bash
-make install
+sudo make install
 ```
 . The command will copy .so object, control-file, change-scripts and possibly tests into PostgreSQL directories.
 
@@ -78,6 +78,19 @@ Last step is to create DB objects inside you running DB. You can do it by comman
 ```
 . It will create function "htc_compute".
 
+## update
+
+```bash
+git pull
+sudo make install
+psql -c 'alter extension htc update to ...;'
+```
+
+install new changescripts.
+
+```bash
+sudo make install
+```
 # further documentation
 
 * see regression tests in [htc.sql](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/sql/htc.sql) and [htc_random.sql](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/sql/htc_random.sql)
