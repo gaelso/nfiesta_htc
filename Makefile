@@ -7,14 +7,16 @@ DATA = htc--1.0.sql \
 PGFILEDESC = "htc - extension for computing estimates using Horvitz-Thompson Continuous theorem"
 
 REGRESS = install \
+	  so_version \
 	  htc \
-	  htc_random
+	  htc_random \
 
 PG_CONFIG = pg_config
 PGXS := $(shell $(PG_CONFIG) --pgxs)
+EXTRA_CLEAN = version.h
 include $(PGXS)
 
-htc.o: gitversion.h
+htc.o: version.h
 
-gitversion.h: .git/HEAD .git/index
-	echo "const char *gitversion = \"$(shell git rev-parse HEAD)\";" > $@
+version.h:
+	echo "const char *md5version = \"$(shell md5sum htc.c  | cut -f 1 -d ' ')\";" > $@

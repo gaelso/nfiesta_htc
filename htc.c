@@ -19,7 +19,7 @@
 #include "funcapi.h" // WHEN RETURNING RECORD
 #include "access/htup_details.h" //when USING VERSION WITH DATUM
 
-#include "gitversion.h"
+#include "version.h"
 
 PG_MODULE_MAGIC;
 
@@ -110,14 +110,13 @@ htc_compute(PG_FUNCTION_ARGS)
 	PG_RETURN_DATUM(result);
 }
 
-//---------------------------------------get gitversion--------------------------
-PG_FUNCTION_INFO_V1(get_gitversion);
+//---------------------------------------get version--------------------------
+PG_FUNCTION_INFO_V1(get_version);
 Datum
-get_gitversion(PG_FUNCTION_ARGS) {
-	//const char *s = gitversion;
-	int len = strlen(gitversion);
+get_version(PG_FUNCTION_ARGS) {
+	int len = strlen(md5version);
 	text       *result = (text *) palloc(len + VARHDRSZ);
 	SET_VARSIZE(result, len + VARHDRSZ);
-	memcpy(VARDATA(result), gitversion, len);
+	memcpy(VARDATA(result), md5version, len);
 	PG_RETURN_VARCHAR_P((VarChar *)result);
 }

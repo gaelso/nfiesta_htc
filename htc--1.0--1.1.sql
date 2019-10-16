@@ -12,15 +12,22 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE OR REPLACE FUNCTION est4nfi_get_version(
+CREATE OR REPLACE FUNCTION htc_version(
 	OUT version     character varying
 ) RETURNS character varying
-AS 'MODULE_PATHNAME', 'get_gitversion'
+AS 'MODULE_PATHNAME', 'get_version'
 LANGUAGE C STRICT;
 
---SELECT * FROM est4nfi.get_version();
-
-COMMENT ON FUNCTION est4nfi_get_version(
+COMMENT ON FUNCTION htc_version(
 	OUT version     character varying
 )
-IS 'Function returns the git hash (version) of compiled est4nfi_pg.so objekt.';
+IS 'Function returns the md5 checksum of htc.so sourcefile (htc.c).';
+
+CREATE OR REPLACE FUNCTION htc_version_ok(
+) RETURNS boolean
+AS $$SELECT htc_version() = 'b0816b0512cb5ee045a7b9890c1498ca';$$
+LANGUAGE SQL;
+
+COMMENT ON FUNCTION htc_version_ok(
+)
+IS 'Function returns true if htc.so version is correct for extension version.';
