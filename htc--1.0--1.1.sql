@@ -1,0 +1,33 @@
+--
+-- Copyright 2017, 2019 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+
+CREATE OR REPLACE FUNCTION htc_version(
+	OUT version     character varying
+) RETURNS character varying
+AS 'MODULE_PATHNAME', 'get_version'
+LANGUAGE C STRICT;
+
+COMMENT ON FUNCTION htc_version(
+	OUT version     character varying
+)
+IS 'Function returns the md5 checksum of htc.so sourcefile (htc.c).';
+
+CREATE OR REPLACE FUNCTION htc_version_ok(
+) RETURNS boolean
+AS $$SELECT htc_version() = 'b0816b0512cb5ee045a7b9890c1498ca  htc.c';$$
+LANGUAGE SQL;
+
+COMMENT ON FUNCTION htc_version_ok(
+)
+IS 'Function returns true if htc.so version is correct for extension version.';

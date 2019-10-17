@@ -19,6 +19,8 @@
 #include "funcapi.h" // WHEN RETURNING RECORD
 #include "access/htup_details.h" //when USING VERSION WITH DATUM
 
+#include "version.h"
+
 PG_MODULE_MAGIC;
 
 PGDLLEXPORT Datum htc_compute(PG_FUNCTION_ARGS);
@@ -106,4 +108,15 @@ htc_compute(PG_FUNCTION_ARGS)
 	/* make the tuple into a datum */
 	result = HeapTupleGetDatum(tuple);
 	PG_RETURN_DATUM(result);
+}
+
+//---------------------------------------get version--------------------------
+PG_FUNCTION_INFO_V1(get_version);
+Datum
+get_version(PG_FUNCTION_ARGS) {
+	int len = strlen(md5version);
+	text       *result = (text *) palloc(len + VARHDRSZ);
+	SET_VARSIZE(result, len + VARHDRSZ);
+	memcpy(VARDATA(result), md5version, len);
+	PG_RETURN_VARCHAR_P((VarChar *)result);
 }
