@@ -16,7 +16,7 @@ PGXS := $(shell $(PG_CONFIG) --pgxs)
 EXTRA_CLEAN = version.h
 include $(PGXS)
 
-htc.o: version.h
+htc.o: FORCE
 
-version.h:
-	echo "const char *md5version = \"$(shell md5sum htc.c  | cut -f 1 -d ' ')\";" > $@
+FORCE:
+	echo "const char *md5version = \"$(shell md5sum htc.c  | cut -f 1 -d ' ')\";" > version.h
