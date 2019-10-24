@@ -12,15 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-select setseed(0.5);
-
-with w_data as (
-	select 
-		generate_series(1,1000) as cluster_id,
-		random() as ldsity,
-		random() as sweight
-)
-, w_data_agg as (
+with w_data_agg as (
 	select 
 		array_agg(cluster_id) as cluster_id_vec,
 		array_agg(ldsity) as ldsity_vec,
@@ -28,7 +20,7 @@ with w_data as (
 		123.5 as stratum_area,
 		234.5 as stratum_sweight_sum,
 		123456 as ssize
-	from w_data 
+	from t_data
 )
 --------------------------------SQL implementation
 , w_data_unnest as (
@@ -57,7 +49,9 @@ with w_data as (
 		) as sumB
 		from w_data_pi as data_x, w_data_pi as data_y where data_x.cid != data_y.cid
 )
-select 'SQL implementation' as implementation, point, sumA + sumB as var from w_sumA, w_sumB --3.2s
+select 'SQL implementation' as implementation, round(point::numeric, 10) as point, round((sumA + sumB)::numeric, 10) as var from w_sumA, w_sumB --3.2s
 union all
 --------------------------------C implementation
-select 'C implementation' as implementation, (htc_compute(cluster_id_vec, ldsity_vec, sweight_vec, stratum_area, stratum_sweight_sum, ssize)).* from w_data_agg; --21ms
+select 'C implementation' as implementation, 
+	round(total::numeric, 10) as point, round(var::numeric, 10) as var
+from (select (htc_compute(cluster_id_vec, ldsity_vec, sweight_vec, stratum_area, stratum_sweight_sum, ssize)).* from w_data_agg) as res; --21ms
