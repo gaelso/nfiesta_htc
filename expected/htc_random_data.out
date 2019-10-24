@@ -1,0 +1,65 @@
+--
+-- Copyright 2017, 2019 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
+--
+-- random data with setseed() differ between PG12 and older (see https://www.postgresql.org/docs/12/release-12.html)
+-- to get the same results, data were moved to table and dumped
+-- original table created with on PG12:
+/*
+select setseed(0.5);
+
+create table t_data as
+with w_data as (
+	select 
+		generate_series(1,1000) as cluster_id,
+		random() as ldsity,
+		random() as sweight
+)
+select * from w_data;
+*/
+--
+-- PostgreSQL database dump
+--
+-- Dumped from database version 12.0 (Debian 12.0-2.pgdg100+1)
+-- Dumped by pg_dump version 12.0 (Debian 12.0-2.pgdg100+1)
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+ set_config 
+------------
+ 
+(1 row)
+
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+SET default_tablespace = '';
+--
+-- Name: t_data; Type: TABLE; Schema: public; Owner: vagrant
+--
+CREATE TABLE public.t_data (
+    cluster_id integer,
+    ldsity double precision,
+    sweight double precision
+);
+ALTER TABLE public.t_data OWNER TO vagrant;
+--
+-- Data for Name: t_data; Type: TABLE DATA; Schema: public; Owner: vagrant
+--
+COPY public.t_data (cluster_id, ldsity, sweight) FROM stdin;
+--
+-- PostgreSQL database dump complete
+--

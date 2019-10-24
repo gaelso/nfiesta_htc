@@ -57,9 +57,10 @@ with w_data as (
 )
 select 
 	'SQL implementation' as implementation, 
-	point, sumA + sumB as var from w_sumA, w_sumB
+	round(point::numeric, 10) as point, round((sumA + sumB)::numeric, 10) as var from w_sumA, w_sumB
 union all
 --------------------------------C implementation
 select 
-	'C implementation' as implementation, 
-	(htc_compute(cluster_id_vec, ldsity_vec, sweight_vec, stratum_area, stratum_sweight_sum, ssize)).* from w_data_agg;
+	'C implementation' as implementation,
+	round(total::numeric, 10) as point, round(var::numeric, 10) as var
+	from (select (htc_compute(cluster_id_vec, ldsity_vec, sweight_vec, stratum_area, stratum_sweight_sum, ssize)).* from w_data_agg) as res;

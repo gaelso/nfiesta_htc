@@ -9,6 +9,7 @@ PGFILEDESC = "htc - extension for computing estimates using Horvitz-Thompson Con
 REGRESS = install \
 	  so_version \
 	  htc \
+	  htc_random_data \
 	  htc_random \
 
 PG_CONFIG = pg_config
