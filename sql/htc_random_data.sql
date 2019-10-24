@@ -1,8 +1,20 @@
 --
--- PostgreSQL database dump
+-- Copyright 2017, 2019 ÚHÚL
+--
+-- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
+-- You may not use this work except in compliance with the Licence.
+-- You may obtain a copy of the Licence at:
+--
+-- https://joinup.ec.europa.eu/software/page/eupl
+--
+-- Unless required by applicable law or agreed to in writing, software distributed under the Licence is distributed on an "AS IS" basis,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
--- original table created with:
+-- random data with setseed() differ between PG12 and older (see https://www.postgresql.org/docs/12/release-12.html)
+-- to get the same results, data were moved to table and dumped
+-- original table created with on PG12:
 /*
 select setseed(0.5);
 
@@ -15,6 +27,10 @@ with w_data as (
 )
 select * from w_data;
 */
+
+--
+-- PostgreSQL database dump
+--
 
 -- Dumped from database version 12.0 (Debian 12.0-2.pgdg100+1)
 -- Dumped by pg_dump version 12.0 (Debian 12.0-2.pgdg100+1)
@@ -31,8 +47,6 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 SET default_tablespace = '';
-
-SET default_table_access_method = heap;
 
 --
 -- Name: t_data; Type: TABLE; Schema: public; Owner: vagrant
