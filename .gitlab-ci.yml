@@ -1,4 +1,4 @@
-image: registry.gitlab.com/nfiesta/nfiesta_devenv
+image: registry.gitlab.com/nfiesta/nfiesta_devenv:pg12
 
 stages:
   - build
