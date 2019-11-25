@@ -58,9 +58,6 @@ CREATE TABLE public.t_data (
     sweight double precision
 );
 
-
-ALTER TABLE public.t_data OWNER TO vagrant;
-
 --
 -- Data for Name: t_data; Type: TABLE DATA; Schema: public; Owner: vagrant
 --
