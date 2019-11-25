@@ -20,4 +20,4 @@ include $(PGXS)
 htc.o: FORCE
 
 FORCE:
-	echo "const char *md5version = \"$(shell md5sum -z htc.c)\";" > version.h
+	echo "const char *md5version = \"$(shell md5sum htc.c)\";" > version.h
