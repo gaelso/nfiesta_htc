@@ -2,96 +2,58 @@
 
 PostgreSQL extension containing user-defined aggregate function implementing Horvitz-Thompson estimator for continuous populations.
 
-# installation
+# Installation
 
-## prerequisites
-
-Instructions are valid for Debian Stretch although it should be fine with any Linux.
-See [Dockerfile example](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile#L19).
-
-We will need to instal several dependencies by commands:
-```bash
-sudo apt update && sudo apt full-upgrade -y
-sudo apt update && sudo apt install -y --no-install-recommends wget gnupg ca-certificates
-
-# add pgdg repository
-sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ stretch-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
-wget --quiet --no-check-certificate https://www.postgresql.org/media/keys/ACCC4CF8.asc
-sudo apt-key add ACCC4CF8.asc
-
-sudo apt update && sudo apt install -y --no-install-recommends \
-    openssh-server sudo make gcc git
-
-# install postgres & postgis
-sudo apt install -y --no-install-recommends postgresql-11 postgresql-contrib-11 \
-    postgresql-11-postgis-2.5 postgresql-11-postgis-2.5-scripts \
-    postgresql-server-dev-11 \
-    postgresql-plpython3-11 python3-numpy \
-    python3-psycopg2 \
-    && sudo apt-get clean
-
-sudo service postgresql status
-sudo service postgresql start
-```
-.
-
-## obtain source-code
-
-We can obtain source code by command: 
-```bash
-git clone https://gitlab.com/nfiesta/nfiesta_htc.git
-```
-.
-
-## compile
-
-Now we can launch compilation by 
-```bash
-cd nfiesta_htc
-make
-```
-. It is possible to compile using GCC. For compilation on MS Windows see [MSVC](https://gitlab.com/nfiesta/nfiesta_htc/tree/master/msvc) project.
-
-## install
-
-Installation itself is done by command
-```bash
-sudo make install
-```
-. The command will copy .so object, control-file, change-scripts and possibly tests into PostgreSQL directories.
-
-## test
-
-It is necessary to create DB user (preferably with same name as Linux user to bypass password provision)
+Following general instructions for manual installation ([bare-metal](https://en.wikipedia.org/wiki/Bare-metal_server)) should be similar for any Linux.
+Please, see specific commands used for automatic installation on Debian Buster using Docker. You can find corresponding comments in [Dockerfile](https://gitlab.com/nfiesta/nfiesta_devenv/blob/master/Dockerfile):
 
 ```bash
-sudo su - postgres
-psql -c 'create user ... with superuser;'
+# fully upgrade system
+# set locales to be able to use UTF-8
+# create your linux user (we will use user vagrant) and set password
+# set up sudo, add your user to sudoers group and allow to act as root and postgres user without asking password
+# install: make, gcc, git, wget, gnupg, ca-certificates
+# add [pgdg](https://www.postgresql.org/download/linux/debian/) repository
+# install latest postgres & postgis, corresponding postgresql-server-dev, plpython3 and python3-numpy
 ```
 
-finally you can run regression tests by
+folowed by [.gitlab-ci.yml](https://gitlab.com/nfiesta/nfiesta_htc/blob/master/.gitlab-ci.yml):
 
 ```bash
-make installcheck
+# build extension (compilation htc.so)
+# start postgres
+# create DB user (preferably with same name as Linux user to bypass password provision)
+# install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
+# run regression tests
 ```
-. This step is optional, it will create DB contrib\_regression, 
-run test from sql directory and compare results with expected directory.
+
+REMARKS:
+* build extension – means compile shared objects
+* install extensin – means copy extension files (.control file and updatescripts) to PostgreSQL system directory.
+* create extension – SQL command "CREATE EXTENSION ... ;" will run updatescripts from previous step and register objects belonging to the extensionj in DB
+* run regression tests – optional step, it will create DB contrib\_regression,
+run tests from sql directory and compare results with expected directory.
 Command needs to be run with PostgreSQL superuser (to be able to drop and recreate contrib\_regression database).
 
-## use function from PostgreSQL
+## Create functionality on production DB
 
-Last step is to create DB objects inside you running DB. You can do it by command: 
-```bash
-    psql -c 'create extension htc;'
+Last step is to create DB objects inside you running (production) DB. You can do it by commands:
+```sql
+CREATE EXTENSION postgis;
+CREATE EXTENSION plpython3u;
+CREATE EXTENSION htc;
 ```
-. It will create function "htc_compute".
 
-## update
+# update extension htc to newer version
 
 ```bash
+# get fresh source code (new update-scripts)
 git pull
 sudo make install
-psql -c 'alter extension htc update to ...;'
+```
+
+```sql
+ALTER EXTENSION htc UPDATE TO ...;
 ```
 
 # further documentation

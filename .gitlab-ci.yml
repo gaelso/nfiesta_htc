@@ -7,7 +7,7 @@ stages:
 build1:
   stage: build
   script: 
-    - echo "Building the app"
+    # build extension (compilation htc.so)
     - make
   artifacts:
     paths:
@@ -16,7 +16,10 @@ build1:
 test1:
   stage: test
   script:
+    # start postgres
     - sudo service postgresql start
+    # create DB user (preferably with same name as Linux user to bypass password provision)
     - sudo -u postgres psql -c "CREATE USER vagrant SUPERUSER;"
+    # install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
     - sudo make install
     - make installcheck
