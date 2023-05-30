@@ -1,1 +1,1 @@
-const char *md5version = "24522ffa775bba8a03a58e1008967573  htc.c";
+const char *md5version = "c2ba450b7e359fc8ce7be827756be08a  htc.c";

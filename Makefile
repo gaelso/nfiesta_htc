@@ -2,7 +2,8 @@ MODULES = htc
 
 EXTENSION = htc
 DATA = htc--1.0.sql \
-       htc--1.0--1.1.sql
+       htc--1.0--1.1.sql \
+       htc--1.1--1.2.sql
 
 PGFILEDESC = "htc - extension for computing estimates using Horvitz-Thompson Continuous theorem"
 
