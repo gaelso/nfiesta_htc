@@ -13,7 +13,7 @@
 --
 
 with w_data_agg as (
-	select 
+	select
 		array_agg(cluster_id) as cluster_id_vec,
 		array_agg(ldsity) as ldsity_vec,
 		array_agg(sweight) as sweight_vec,
@@ -24,7 +24,7 @@ with w_data_agg as (
 )
 --------------------------------SQL implementation
 , w_data_unnest as (
-	select 
+	select
 	unnest(cluster_id_vec) as cid,
 	unnest(ldsity_vec) as ldsity,
 	unnest(sweight_vec) as sweight,
@@ -34,11 +34,11 @@ with w_data_agg as (
 	select *, stratum_sweight_sum / (stratum_area * sweight) as pi from w_data_unnest
 )
 , w_sumA as (
-	select sum((ldsity / pi)) as point, sum((ldsity / pi)^2) as sumA from w_data_pi 
+	select sum((ldsity / pi)) as point, sum((ldsity / pi)^2) as sumA from w_data_pi
 )
 , w_sumB as (
 	select sum(
-			data_x.ldsity * data_y.ldsity * 
+			data_x.ldsity * data_y.ldsity *
 			((
 			(((data_x.ssize-1) * data_x.stratum_sweight_sum^2) / (data_x.ssize * data_x.stratum_area^2 * data_x.sweight * data_y.sweight))
 				- data_x.pi * data_y.pi
@@ -54,4 +54,53 @@ union all
 --------------------------------C implementation
 select 'C implementation' as implementation, 
 	round(total::numeric, 10) as point, round(var::numeric, 10) as var
-from (select (htc_compute(cluster_id_vec, ldsity_vec, sweight_vec, stratum_area, stratum_sweight_sum, ssize)).* from w_data_agg) as res; --21ms
+from (select (htc_compute(cluster_id_vec, ldsity_vec, sweight_vec, stratum_area, stratum_sweight_sum, ssize)).* from w_data_agg) as res --21ms
+;
+
+----------------------------------------------------------------------absolute sampling weights (inverse of pi)
+with w_data_agg as (
+	select
+		array_agg(cluster_id) as cluster_id_vec,
+		array_agg(ldsity) as ldsity_vec,
+		array_agg(sweight_ha) as sweight_ha_vec,
+		123456 as ssize
+	from t_data_sweight_ha
+)
+--------------------------------SQL implementation
+, w_data_unnest as (
+	select
+	unnest(cluster_id_vec) as cid,
+	unnest(ldsity_vec) as ldsity,
+	unnest(sweight_ha_vec) as sweight_ha,
+	ssize as ssize
+	from w_data_agg
+)
+, w_data_pi as (
+	select *, (1 / sweight_ha) as pi from w_data_unnest
+)
+, w_sumA as (
+	select sum((ldsity / pi)) as point, sum((ldsity / pi)^2) as sumA from w_data_pi
+)
+, w_sumB as (
+	select sum(
+			data_x.ldsity * data_y.ldsity *
+			(
+			((data_x.ssize::float-1) / (data_x.ssize) * data_x.pi * data_y.pi)
+				- data_x.pi * data_y.pi
+			)/(
+			((data_x.ssize::float-1) / (data_x.ssize) * data_x.pi * data_y.pi)
+				* data_x.pi * data_y.pi
+			)
+		) as sumB
+		from w_data_pi as data_x, w_data_pi as data_y where data_x.cid != data_y.cid
+)
+select
+	'SQL implementation with absolute sampling weights (inverse of pi)' as implementation,
+	round(point::numeric, 10) as point, round((sumA + sumB)::numeric, 10) as var from w_sumA, w_sumB
+union all
+--------------------------------C implementation
+select
+	'C implementation, htc_compute_sweight_ha(...)' as implementation,
+	round(total::numeric, 10) as point, round(var::numeric, 10) as var
+	from (select (htc_compute_sweight_ha(cluster_id_vec, ldsity_vec, sweight_ha_vec, ssize)).* from w_data_agg) as res;
+;
