@@ -22,4 +22,5 @@ test1:
     - sudo -u postgres psql -c "CREATE USER vagrant SUPERUSER;"
     # install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
     - sudo make install
+    - git config --global --add safe.directory $(pwd)
     - make installcheck
