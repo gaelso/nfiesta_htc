@@ -1,5 +1,5 @@
 //
-// Copyright 2017, 2022 ÚHÚL
+// Copyright 2017, 2025 ÚHÚL
 //
 // Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 // You may not use this work except in compliance with the Licence.
@@ -203,4 +203,117 @@ get_version(PG_FUNCTION_ARGS) {
 	SET_VARSIZE(result, len + VARHDRSZ);
 	memcpy(VARDATA(result), md5version, len);
 	PG_RETURN_VARCHAR_P((VarChar *)result);
+}
+
+// ----- variance of 2p GREG total, part due to the first phase of sampling -------
+PGDLLEXPORT Datum htc_total2p_variance_phase1(PG_FUNCTION_ARGS);
+
+Datum
+htc_total2p_variance_phase1(PG_FUNCTION_ARGS)
+{
+    ArrayType *y_arr = PG_GETARG_ARRAYTYPE_P(0);
+    ArrayType *pi_star_arr = PG_GETARG_ARRAYTYPE_P(1);
+    ArrayType *pi1_arr = PG_GETARG_ARRAYTYPE_P(2);
+    int32 n1 = PG_GETARG_INT32(3);
+    int32 n2 = PG_GETARG_INT32(4);
+
+    int n_y = ARR_DIMS(y_arr)[0];
+    int n_pi_star = ARR_DIMS(pi_star_arr)[0];
+    int n_pi1 = ARR_DIMS(pi1_arr)[0];
+
+    double *y;
+    double *pi_star;
+    double *pi1;
+    double v1 = 0.0;
+    double v2 = 0.0;
+    int i, j;
+    double pi1_pair, pi_star_pair, num, denom;
+
+    if (n_pi_star != n_y)
+        ereport(ERROR, (errmsg("htc_total2p_variance_phase1: pi_star must have same length as y")));
+    if (n_pi1 != n_y)
+        ereport(ERROR, (errmsg("htc_total2p_variance_phase1: pi1 must have same length as y")));
+
+    y = (double *) ARR_DATA_PTR(y_arr);
+    pi_star = (double *) ARR_DATA_PTR(pi_star_arr);
+    pi1 = (double *) ARR_DATA_PTR(pi1_arr);
+
+    for (i = 0; i < n_y; i++) {
+        if (pi_star[i] == 0.0)
+            ereport(ERROR, (errmsg("htc_total2p_variance_phase1: pi_star[%d] must not be zero", i)));
+        if (pi1[i] == 0.0)
+            ereport(ERROR, (errmsg("htc_total2p_variance_phase1: pi1[%d] must not be zero", i)));
+
+        v1 += (y[i] * y[i]) / (pi_star[i] * pi1[i]);
+    }
+
+    for (i = 0; i < n_y - 1; i++) {
+        for (j = i + 1; j < n_y; j++) {
+            pi1_pair = ((double)(n1 - 1) / n1) * pi1[i] * pi1[j];
+            pi_star_pair = ((double)(n2 - 1) / n2) * pi_star[i] * pi_star[j];
+            num = y[i] * y[j] * (pi1_pair - pi1[i] * pi1[j]);
+            denom = pi_star_pair * pi1[i] * pi1[j];
+            v2 += num / denom;
+        }
+    }
+
+    v2 *= 2.0;
+    PG_RETURN_FLOAT8(v1 + v2);
+}
+
+// ----- variance of 2p GREG total, part due to the second phase of sampling -------
+PGDLLEXPORT Datum htc_total2p_variance_phase2(PG_FUNCTION_ARGS);
+
+Datum
+htc_total2p_variance_phase2(PG_FUNCTION_ARGS)
+{
+    ArrayType *rho_arr = PG_GETARG_ARRAYTYPE_P(0);
+    ArrayType *pi_star_arr = PG_GETARG_ARRAYTYPE_P(1);
+    ArrayType *pi2_given1_arr = PG_GETARG_ARRAYTYPE_P(2);
+    int32 n1 = PG_GETARG_INT32(3);
+    int32 n2 = PG_GETARG_INT32(4);
+
+    int n_rho = ARR_DIMS(rho_arr)[0];
+    int n_pi_star = ARR_DIMS(pi_star_arr)[0];
+    int n_pi2_given1 = ARR_DIMS(pi2_given1_arr)[0];
+
+    double *rho;
+    double *pi_star;
+    double *pi2_given1;
+    double v3 = 0.0;
+    double v4 = 0.0;
+    int i, j;
+    double r, pi2_pair, num, denom;
+
+    if (n_pi_star != n_rho)
+        ereport(ERROR, (errmsg("htc_total2p_variance_phase2: pi_star must have same length as rho")));
+    if (n_pi2_given1 != n_rho)
+        ereport(ERROR, (errmsg("htc_total2p_variance_phase2: pi2_given1 must have same length as rho")));
+
+    rho = (double *) ARR_DATA_PTR(rho_arr);
+    pi_star = (double *) ARR_DATA_PTR(pi_star_arr);
+    pi2_given1 = (double *) ARR_DATA_PTR(pi2_given1_arr);
+
+    for (i = 0; i < n_rho; i++) {
+        if (pi_star[i] == 0.0)
+            ereport(ERROR, (errmsg("htc_total2p_variance_phase2: pi_star[%d] must not be zero", i)));
+        if (pi2_given1[i] == 0.0)
+            ereport(ERROR, (errmsg("htc_total2p_variance_phase2: pi2_given1[%d] must not be zero", i)));
+
+        r = rho[i] / pi_star[i];
+        v3 += (r * r) * (1.0 - pi2_given1[i]);
+    }
+
+    pi2_pair = ((double)n2 * (n2 - 1)) / ((double)n1 * (n1 - 1));
+
+    for (i = 0; i < n_rho - 1; i++) {
+        for (j = i + 1; j < n_rho; j++) {
+            num = rho[i] * rho[j] * (pi2_pair - pi2_given1[i] * pi2_given1[j]);
+            denom = pi2_pair * pi_star[i] * pi_star[j];
+            v4 += num / denom;
+        }
+    }
+
+    v4 *= 2.0;
+    PG_RETURN_FLOAT8(v3 + v4);
 }
