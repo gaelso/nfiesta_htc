@@ -8,19 +8,20 @@ DATA = htc--1.0.sql \
 
 PGFILEDESC = "htc - extension for computing estimates using Horvitz-Thompson Continuous theorem"
 
-REGRESS = install \
-	  so_version \
-	  htc \
-	  htc_random_data \
-	  htc_random \
-
-
 PG_CONFIG = pg_config
 PGXS := $(shell $(PG_CONFIG) --pgxs)
+BINDIR := $(shell $(PG_CONFIG) --bindir)
+pg_regress := /usr/lib/postgresql/16/lib/pgxs/src/test/regress/pg_regress
+
+installcheck:
+	psql -d postgres -c "DROP DATABASE IF EXISTS contrib_regression_htc;"
+	@echo "# +++ regress install-check in  +++"
+	$(pg_regress) --inputdir=./ --bindir='$(BINDIR)' --dbname=contrib_regression_htc install so_version htc htc_random_data htc_random
+
 EXTRA_CLEAN = version.h
 include $(PGXS)
 
 htc.o: FORCE
 
 FORCE:
-	echo "const char *md5version = \"$(shell md5sum htc.c)\";" > version.h
+	echo "const char *md5version = \"$(shell md5sum htc.c | cut -d' ' -f1)\";" > version.h
