@@ -265,7 +265,7 @@ for j in range(_j):
         f"ARRAY{y_d_nonzero[j].tolist()},"
         f"ARRAY{pi_star_d_nonzero[j].tolist()},"
         f"ARRAY{pi1_d_nonzero[j].tolist()},"
-        f"{int(n1[j, 0])}, {int(n2[j, 0])})")
+        f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase1']
     
     z1_d_s2_sparse = csr_matrix(z1_d_s2[j,:,:]) # must be here sparse suports 2D only
     z1_d_plus_sparse = csc_matrix(z1_d_plus[j, :, :])
@@ -286,7 +286,7 @@ for j in range(_j):
         f"ARRAY{rho.tolist()},"
         f"ARRAY{pi_star_d_plus[j].tolist()},"
         f"ARRAY{pi1_given1_d_plus[j].tolist()},"
-        f"{int(n1[j, 0])}, {int(n2[j, 0])})")
+        f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase2']
 
     total2p_var += total2p_var + var_due2first_phase[0]['htc_variance_phase1'] + var_due2second_phase[0]['htc_variance_phase2']
 
