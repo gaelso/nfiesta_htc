@@ -22,3 +22,14 @@ CREATE OR REPLACE FUNCTION htc_variance_phase2(
 RETURNS double precision
 AS 'MODULE_PATHNAME', 'htc_variance_phase2'
 LANGUAGE C STRICT;
+
+/*
+SELECT htc_variance_phase2(
+
+    ARRAY[0,5, 1],         -- gamma1
+    ARRAY[1, 1],           -- pi_star
+    ARRAY[0.5, 0.5],       -- pi1
+    2,                     -- n1
+    2                      -- n2
+);
+*/

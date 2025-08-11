@@ -28,7 +28,7 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     _pi1_d_s1 double precision[][],        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
     _pi_star_d double precision[][],       -- Phase 2 inclusion probabilities (j × n2_d)
     _pi_star_d_plus double precision[][],  -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
-    _pi1_given1_d_plus double precision[][], -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    _pi2_given1_d_plus double precision[][], -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
     _n1 integer[][],                       -- Phase 1 sample sizes (j × 1), no zeros allowed
     _n2 integer[][],                       -- Phase 2 sample sizes (j × 1), no zeros allowed
     _gbeta1 double precision[][],          -- g-beta1 matrix (p1 × n2_d_plus), no strata dimension
@@ -39,6 +39,9 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     OUT var_due2second_phase double precision, -- Variance due to second phase
     OUT rho double precision [],                   -- Residuals
     OUT delta_z1 double precision []               -- Change in Z1
+    OUT e_d double precision [],                   -- Error term for Y_d
+    OUT e_d_plus double precision []              -- Error term for Y_d_plus
+    OUT u double precision[][],                   -- Unused output
 )
 RETURNS record
 AS $$
@@ -51,6 +54,9 @@ var_due2first_phase = 0
 var_due2second_phase = 0
 rho = np.array([0])
 delta_z1 = np.array([0])
+e_d = np.array([0])
+e_d_plus = np.array([0])
+u = np.array([[0]])
 
 def check_not_none(param, name):
     if param is None:
@@ -75,7 +81,7 @@ for param, name in [
     (_z1_d_plus, "_z1_d_plus"),
     (_pi_star_d, "_pi_star_d"), (_pi1_d, "_pi1_d"),
     (_pi1_d_s1, "_pi1_d_s1"), (_pi_star_d_plus, "_pi_star_d_plus"),
-    (_pi1_given1_d_plus, "_pi1_given1_d_plus"),
+    (_pi2_given1_d_plus, "_pi2_given1_d_plus"),
     (_n1, "_n1"), (_n2, "_n2"), (_gbeta1, "_gbeta1")
 ]:
     check_not_none(param, name)
@@ -90,7 +96,7 @@ pi_star_d = np.array(_pi_star_d)
 pi1_d = np.array(_pi1_d)
 pi1_d_s1 = np.array(_pi1_d_s1)
 pi_star_d_plus = np.array(_pi_star_d_plus)
-pi1_given1_d_plus = np.array(_pi1_given1_d_plus)
+pi2_given1_d_plus = np.array(_pi2_given1_d_plus)
 n1 = np.array(_n1)
 n2 = np.array(_n2)
 gbeta1 = np.array(_gbeta1)
@@ -101,7 +107,7 @@ for arr, name in [
     (z1_d_s1, "_z1_d_s1"), (z1_d_s2, "_z1_d_s2"), (z1_d_plus, "_z1_d_plus"),
     (pi_star_d, "_pi_star_d"), (pi1_d, "_pi1_d"),
     (pi1_d_s1, "_pi1_d_s1"), (pi_star_d_plus, "_pi_star_d_plus"),
-    (pi1_given1_d_plus, "_pi1_given1_d_plus"),
+    (pi2_given1_d_plus, "_pi2_given1_d_plus"),
     (n1, "_n1"), (n2, "_n2"), (gbeta1, "_gbeta1")
 ]:
     check_no_nan(arr, name)
@@ -111,7 +117,7 @@ for arr, name in [
     (pi_star_d, "_pi_star_d"), (pi1_d, "_pi1_d"),
     (pi1_d_s1, "_pi1_d_s1"),
     (pi_star_d_plus, "_pi_star_d_plus"),
-    (pi1_given1_d_plus, "_pi1_given1_d_plus"),
+    (pi2_given1_d_plus, "_pi2_given1_d_plus"),
     (n1, "_n1"), (n2, "_n2")
 ]:
     check_no_zeros(arr, name)
@@ -135,8 +141,8 @@ if pi1_d_s1.ndim != 2:
     raise ValueError("htc_total2p: _pi1_d_s1 must be 2D (_j × n1_d)!")
 if pi_star_d_plus.ndim != 2:
     raise ValueError("htc_total2p: _pi_star_d_plus must be 2D (_j × n2_d_plus)!")
-if pi1_given1_d_plus.ndim != 2:
-    raise ValueError("htc_total2p: _pi1_given1_d_plus must be 2D (_j × n2_d_plus)!")
+if pi2_given1_d_plus.ndim != 2:
+    raise ValueError("htc_total2p: _pi2_given1_d_plus must be 2D (_j × n2_d_plus)!")
 if n1.ndim != 2 or n1.shape[1] != 1:
     raise ValueError("htc_total2p: _n1 must be 2D (_j × 1)!")
 if n2.ndim != 2 or n2.shape[1] != 1:
@@ -147,7 +153,7 @@ if gbeta1.ndim != 2:
 # --- Check consistency in dimension sizes ---
 if not all(arr.shape[0] == _j for arr in [
     y_d, y_d_plus, z1_d_s1, z1_d_s2, z1_d_plus,
-    pi_star_d, pi1_d, pi1_d_s1, pi_star_d_plus, pi1_given1_d_plus, n1, n2
+    pi_star_d, pi1_d, pi1_d_s1, pi_star_d_plus, pi2_given1_d_plus, n1, n2
 ]):
     raise ValueError("htc_total2p: All inputs must have exactly _j strata!")
 
@@ -157,8 +163,8 @@ if pi_star_d.shape != y_d.shape:
     raise ValueError("htc_total2p: _pi_star_d must have same shape as _y_d!")
 if y_d_plus.shape != pi_star_d_plus.shape:
     raise ValueError("htc_total2p: _y_d_plus must match shape of _pi_star_d_plus!")
-if pi1_given1_d_plus.shape != pi_star_d_plus.shape:
-    raise ValueError("htc_total2p: _pi1_given1_d_plus must match shape of _pi_star_d_plus!")
+if pi2_given1_d_plus.shape != pi_star_d_plus.shape:
+    raise ValueError("htc_total2p: _pi2_given1_d_plus must match shape of _pi_star_d_plus!")
 
 if z1_d_s1.shape[1] != z1_d_s2.shape[1]:
     raise ValueError("htc_total2p: Second dimension (p1) of _z1_d_s1 and _z1_d_s2 must match!")
@@ -231,7 +237,7 @@ for j in range(_j):
         f"SELECT * FROM htc_variance_phase2("
         f"ARRAY{rho.tolist()},"
         f"ARRAY{pi_star_d_plus[j].tolist()},"
-        f"ARRAY{pi1_given1_d_plus[j].tolist()},"
+        f"ARRAY{pi2_given1_d_plus[j].tolist()},"
         f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase2']
 
 
@@ -242,7 +248,7 @@ y_d_plus_flat_sparse = csr_matrix(y_d_plus_flat)
 total2p = total1p + float((delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item())
 total2p_var = var_due2first_phase + var_due2second_phase
 
-return total1p, total2p, total2p_var, var_due2first_phase, var_due2second_phase, rho, delta_z1
+return total1p, total2p, total2p_var, var_due2first_phase, var_due2second_phase, rho, delta_z1, e_d, e_d_plus, u
 $$ LANGUAGE plpython3u;
 
 /*
@@ -257,7 +263,7 @@ SELECT * FROM htc_total2p(
     ARRAY[[0.5, 0.5]],              -- _pi1_d_s1 (1x2)
     ARRAY[[1, 1]],                  -- _pi_star_d (1x2)
     ARRAY[[1, 1]],                  -- _pi_star_d_plus (1x2)
-    ARRAY[[1, 1]],                  -- _pi1_given1_d_plus (1x2)
+    ARRAY[[1, 1]],                  -- _pi2_given1_d_plus (1x2)
     ARRAY[[2]],                     -- _n1 (1x1)
     ARRAY[[2]],                     -- _n2 (1x1)
     ARRAY[[1, 1]]                   -- _gbeta1 (1x2)
@@ -334,7 +340,7 @@ pi_star_d_plus_1d AS (
 pi_star_d_plus AS (
     SELECT ARRAY[pi_star_d_plus_1d.arr] AS arr FROM pi_star_d_plus_1d
 ),
-pi1_given1_d_plus AS (
+pi2_given1_d_plus AS (
     SELECT ARRAY[ARRAY_AGG(0.25 ORDER BY x1.gs1)] AS arr FROM x1
 ),
 n1 AS (
@@ -372,11 +378,11 @@ SELECT htc_total2p(
     pi1_d_s1.arr,
     pi_star_d.arr,
     pi_star_d_plus.arr,
-    pi1_given1_d_plus.arr,
+    pi2_given1_d_plus.arr,
     n1.arr,
     n2.arr,
     gbeta1.arr
 )
-FROM y_d, y_d_plus, z1_d_s1, z1_d_s2, z1_d_plus, pi1_d, pi1_d_s1, pi_star_d, pi_star_d_plus, pi1_given1_d_plus, n1, n2, gbeta1;
+FROM y_d, y_d_plus, z1_d_s1, z1_d_s2, z1_d_plus, pi1_d, pi1_d_s1, pi_star_d, pi_star_d_plus, pi2_given1_d_plus, n1, n2, gbeta1;
 
 */
