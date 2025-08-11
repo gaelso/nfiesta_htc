@@ -31,16 +31,17 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     _pi1_given1_d_plus double precision[][], -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
     _n1 integer[][],                       -- Phase 1 sample sizes (j × 1), no zeros allowed
     _n2 integer[][],                       -- Phase 2 sample sizes (j × 1), no zeros allowed
-    _gbeta1 double precision[][],          -- g-beta1 matrix (p1 × n2_d_plus), no strata dimension
-    OUT total2p double precision,          -- Output: estimated total
-    OUT total2p_var double precision,       -- Output: estimated variance
-    OUT var_due2first_phase double precision, -- Variance due to first phase
-    OUT var_due2second_phase double precision, -- Variance due to second phase
-    OUT rho double precision [],                   -- Residuals
-    OUT delta_z1 double precision []               -- Change in Z1
+    _gbeta1 double precision[][]          -- g-beta1 matrix (p1 × n2_d_plus), no strata dimension
 )
 
-RETURNS record
+RETURNS TABLE (
+    total2p double precision,
+    total2p_var double precision,
+    var_due2first_phase double precision,
+    var_due2second_phase double precision,
+    rho double precision[],
+    delta_z1 double precision[]
+)
 AS $$
 import numpy as np
 
