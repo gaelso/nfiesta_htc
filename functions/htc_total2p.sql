@@ -33,7 +33,7 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     _n2 integer[][],                       -- Phase 2 sample sizes (j × 1), no zeros allowed
     _gbeta1 double precision[][],          -- g-beta1 matrix (p1 × n2_d_plus), no strata dimension
     OUT total2p double precision,          -- Output: estimated total
-    OUT total2p_var double precision       -- Output: estimated variance
+    OUT total2p_var double precision,       -- Output: estimated variance
     OUT var_due2first_phase double precision, -- Variance due to first phase
     OUT var_due2second_phase double precision, -- Variance due to second phase
     OUT rho double precision,                   -- Residuals
