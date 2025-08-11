@@ -1,9 +1,9 @@
 /*
 DROP FUNCTION IF EXISTS htc_gbeta1(
-    double precision[][],
+    double precision[],
     double precision[],
     boolean,
-    integer[][]
+    integer[]
 );
 */
 

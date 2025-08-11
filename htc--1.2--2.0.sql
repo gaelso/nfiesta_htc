@@ -90,7 +90,12 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     _gbeta1 double precision[][],          -- g-beta1 matrix (p1 × n2_d_plus), no strata dimension
     OUT total2p double precision,          -- Output: estimated total
     OUT total2p_var double precision       -- Output: estimated variance
+    OUT var_due2first_phase double precision, -- Variance due to first phase
+    OUT var_due2second_phase double precision, -- Variance due to second phase
+    OUT rho double precision,                   -- Residuals
+    OUT delta_z1 double precision               -- Change in Z1
 )
+
 RETURNS record
 AS $$
 import numpy as np
@@ -288,7 +293,7 @@ y_d_plus_flat_sparse = csr_matrix(y_d_plus_flat)
 
 total2p = total2p #+ (delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item()
 
-return {"total2p": total2p, "total2p_var": total2p_var}
+return total2p, total2p_var, var_due2first_phase, var_due2second_phase, rho, delta_z1
 $$ LANGUAGE plpython3u;
 
 /*
@@ -494,10 +499,10 @@ LANGUAGE C STRICT;
 -- <function name="htc_gbeta1" schema="" src="functions/htc_gbeta1.sql">
 /*
 DROP FUNCTION IF EXISTS htc_gbeta1(
-    double precision[][],
+    double precision[],
     double precision[],
     boolean,
-    integer[][]
+    integer[]
 );
 */
 
