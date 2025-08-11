@@ -97,7 +97,7 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     OUT delta_z1 double precision []               -- Change in Z1
     OUT e_d double precision [],                   -- Error term for Y_d
     OUT e_d_plus double precision []              -- Error term for Y_d_plus
-    OUT u double precision[][],                   -- Unused output
+    OUT u double precision[][]                 -- Unused output
 )
 RETURNS record
 AS $$
