@@ -48,7 +48,7 @@ total1p = 0  #
 total2p = 0  #
 total2p_var = 0 
 var_due2first_phase = 0
-var_due2first_phase = 0
+var_due2second_phase = 0
 rho = np.array([0])
 delta_z1 = np.array([0])
 
