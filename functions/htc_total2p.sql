@@ -36,16 +36,20 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     OUT total2p_var double precision,       -- Output: estimated variance
     OUT var_due2first_phase double precision, -- Variance due to first phase
     OUT var_due2second_phase double precision, -- Variance due to second phase
-    OUT rho double precision,                   -- Residuals
-    OUT delta_z1 double precision               -- Change in Z1
+    OUT rho double precision [],                   -- Residuals
+    OUT delta_z1 double precision []               -- Change in Z1
 )
 
 RETURNS record
 AS $$
 import numpy as np
 
-total2p = 0
-total2p_var = 0
+total2p = -1  #
+total2p_var = -1 
+var_due2first_phase = -1.0
+var_due2second_phase = -1.0
+rho = ARRAY[-1.0]
+delta_z1 = ARRAY{-1.0]
 
 def check_not_none(param, name):
     if param is None:
