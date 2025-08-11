@@ -84,7 +84,7 @@ else:
     gbeta1 =  csc_matrix(inner_product_inverse) @ z1_d_plus_sparse
 # Return as a nested list (matrix)
 return gbeta1.toarray().tolist()
-$$ LANGUAGE plpython3u STRICT;
+$$ LANGUAGE plpython3u CALLED ON NULL INPUT;
 
 COMMENT ON FUNCTION htc_gbeta1(
     double precision[][],
@@ -109,8 +109,7 @@ x3 AS (
     SELECT row_number() OVER () AS gs3,
            1.0 - val AS val
     FROM x2
-),
-z1_d_plus AS (
+) --, z1_d_plus AS (
     SELECT ARRAY[
         ARRAY_AGG(x1.val ORDER BY x1.gs1),
         ARRAY_AGG(x2.val ORDER BY x2.gs2),
@@ -118,8 +117,8 @@ z1_d_plus AS (
     ] AS arr
     FROM x1, x2, x3
     WHERE x1.gs1 = x2.gs2 AND x2.gs2 = x3.gs3
-),
-pi_star_d_plus AS (
+)--,
+ --pi_star_d_plus AS (
     SELECT array_agg(1.0) AS arr FROM generate_series(1,5000)
 ),
 m_nominal AS (
