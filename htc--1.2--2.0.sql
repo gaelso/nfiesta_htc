@@ -288,7 +288,7 @@ for j in range(_j):
         f"ARRAY{pi1_given1_d_plus[j].tolist()},"
         f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase2']
 
-    total2p_var += total2p_var + var_due2first_phase[0]['htc_variance_phase1'] + var_due2second_phase[0]['htc_variance_phase2']
+    total2p_var += total2p_var + var_due2first_phase + var_due2second_phase
 
 # create full vectors (concatenate over strata)
 y_d_plus_flat = np.concatenate(y_d_plus)
