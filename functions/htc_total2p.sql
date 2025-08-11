@@ -233,13 +233,13 @@ for j in range(_j):
         f"ARRAY{pi1_given1_d_plus[j].tolist()},"
         f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase2']
 
-    total2p_var += total2p_var + var_due2first_phase + var_due2second_phase
+    total2p_var += var_due2first_phase + var_due2second_phase
 
 # create full vectors (concatenate over strata)
 y_d_plus_flat = np.concatenate(y_d_plus)
 y_d_plus_flat_sparse = csr_matrix(y_d_plus_flat)
 
-total2p = total2p + (delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item()
+total2p += float((delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item())
 
 return total2p, total2p_var, var_due2first_phase, var_due2second_phase, rho, delta_z1
 $$ LANGUAGE plpython3u;
