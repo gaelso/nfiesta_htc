@@ -87,25 +87,25 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     _pi1_given1_d_plus double precision[][], -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
     _n1 integer[][],                       -- Phase 1 sample sizes (j × 1), no zeros allowed
     _n2 integer[][],                       -- Phase 2 sample sizes (j × 1), no zeros allowed
-    _gbeta1 double precision[][]          -- g-beta1 matrix (p1 × n2_d_plus), no strata dimension
+    _gbeta1 double precision[][],          -- g-beta1 matrix (p1 × n2_d_plus), no strata dimension
+    OUT total1p double precision,          -- 
+    OUT total2p double precision,          -- Output: estimated total
+    OUT total2p_var double precision,       -- Output: estimated variance
+    OUT var_due2first_phase double precision, -- Variance due to first phase
+    OUT var_due2second_phase double precision, -- Variance due to second phase
+    OUT rho double precision [],                   -- Residuals
+    OUT delta_z1 double precision []               -- Change in Z1
 )
-
-RETURNS TABLE (
-    total2p double precision,
-    total2p_var double precision,
-    var_due2first_phase double precision,
-    var_due2second_phase double precision,
-    rho double precision[],
-    delta_z1 double precision[]
-)
+RETURNS record
 AS $$
 import numpy as np
 
-total2p = -1  #
-total2p_var = -1 
-var_due2first_phase = -1.0
-rho = np.array([-1.0])
-delta_z1 = np.array([-1.0])
+total1p = 0  #
+total2p = 0  #
+total2p_var = 0 
+var_due2first_phase = 0
+rho = np.array([0])
+delta_z1 = np.array([0])
 
 def check_not_none(param, name):
     if param is None:
@@ -258,10 +258,10 @@ pi1_d_nonzero = [row[idxs] for row, idxs in zip(pi1_d, y_d_indices)]
 
 # Loop over strata (init)
 for j in range(_j):
-    total2p =  total2p + np.sum(y_d_nonzero[j] / pi_star_d_nonzero[j])
+    total1p =  total2p + float(np.sum(y_d_nonzero[j] / pi_star_d_nonzero[j]))
    
     # variance due to the first phase of sampling 
-    var_due2first_phase = plpy.execute( 
+    var_due2first_phase += plpy.execute( 
         f"SELECT * FROM htc_variance_phase1("
         f"ARRAY{y_d_nonzero[j].tolist()},"
         f"ARRAY{pi_star_d_nonzero[j].tolist()},"
@@ -282,22 +282,22 @@ for j in range(_j):
     rho = e_d + u * e_d_plus
     
     # variance due to the second phase of sampling 
-    var_due2second_phase = plpy.execute( 
+    var_due2second_phase += plpy.execute( 
         f"SELECT * FROM htc_variance_phase2("
         f"ARRAY{rho.tolist()},"
         f"ARRAY{pi_star_d_plus[j].tolist()},"
         f"ARRAY{pi1_given1_d_plus[j].tolist()},"
         f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase2']
 
-    total2p_var += var_due2first_phase + var_due2second_phase
 
 # create full vectors (concatenate over strata)
 y_d_plus_flat = np.concatenate(y_d_plus)
 y_d_plus_flat_sparse = csr_matrix(y_d_plus_flat)
 
-total2p += float((delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item())
+total2p = total1p + float((delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item())
+total2p_var = var_due2first_phase + var_due2second_phase
 
-return total2p, total2p_var, var_due2first_phase, var_due2second_phase, rho, delta_z1
+return total1p, total2p, total2p_var, var_due2first_phase, var_due2second_phase, rho, delta_z1
 $$ LANGUAGE plpython3u;
 
 /*
