@@ -70,16 +70,7 @@ if _sigma:
 
 # --- Prepare matrices ---
 z1_d_plus_sparse = csc_matrix(z1_d_plus)
-pi_star_d_plus_diag = diags(pi_star_d_plus, 0, format="csc")
-
-plpy.notice(f"z1_d_plus.shape: {z1_d_plus.shape}")
-plpy.notice(f"z1_d_plus[:,:10]: {z1_d_plus[:,:10]}")
-
-plpy.notice(f"z1_d_plus_sparse.shape: {z1_d_plus_sparse.shape}")
-plpy.notice(f"z1_d_plus_sparse[:,:10]: {z1_d_plus_sparse[:,:10]}")
-
-plpy.notice(f"pi_star_d_plus[:10]: {pi_star_d_plus[:10]}")
-plpy.notice(f"pi_star_d_plus_diag[:10,:10]: {pi_star_d_plus_diag[:10,:10]}")
+pi_star_d_plus_diag = diags(1.0 / pi_star_d_plus, 0, format="csc")
 
 # --- Compute g beta matrix ---
 if _sigma:
@@ -91,9 +82,6 @@ else:
     inner_product = z1_d_plus_sparse @ pi_star_d_plus_diag @ z1_d_plus_sparse.T
     inner_product_inverse = spsolve(inner_product, np.eye(inner_product.shape[0]))
     gbeta1 =  csc_matrix(inner_product_inverse) @ z1_d_plus_sparse
-
-ip_dense = inner_product.toarray()
-plpy.notice(f"inner_product[:10,:10]: {ip_dense[:10, :10]}")
 
 return gbeta1.toarray().tolist()
 $$ LANGUAGE plpython3u CALLED ON NULL INPUT;
