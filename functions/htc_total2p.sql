@@ -18,43 +18,57 @@ DROP FUNCTION IF EXISTS htc_total2p(
 */
 
 CREATE OR REPLACE FUNCTION htc_total2p(
-    _j integer,
-    _y_d double precision[][],
-    _y_d_plus double precision[][],
-    _z1_d_s1 double precision[][][],
-    _z1_d_s2 double precision[][][],
-    _z1_d_plus double precision[][][],
-    _pi1_d double precision[][],
-    _pi1_d_s1 double precision[][],
-    _pi_star_d double precision[][],
-    _pi_star_d_plus double precision[][],
-    _pi2_given1_d_plus double precision[][],
-    _n1 integer[][],
-    _n2 integer[][],
-    _gbeta1 double precision[][],
-    OUT total2p double precision,
-    OUT var2p double precision,
-    OUT var_due2first_phase double precision,
-    OUT var_due2second_phase double precision
+    _j integer,                            -- Number of strata (must be > 0)
+    _y_d double precision[][],             -- Study variable Y from phase 2 sample (j × n2_d)
+    _y_d_plus double precision[][],        -- Study variable Y+ from full sample (j × n2_d_plus)
+    _z1_d_s1 double precision[][][],       -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    _z1_d_s2 double precision[][][],       -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    _z1_d_plus double precision[][][],     -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    _pi1_d double precision[][],           -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    _pi1_d_s1 double precision[][],        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    _pi_star_d double precision[][],       -- Phase 2 inclusion probabilities (j × n2_d)
+    _pi_star_d_plus double precision[][],  -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    _pi2_given1_d_plus double precision[][], -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    _n1 integer[][],                       -- Phase 1 sample sizes (j × 1), no zeros allowed
+    _n2 integer[][],                       -- Phase 2 sample sizes (j × 1), no zeros allowed
+    _gbeta1 double precision[][],          -- g-beta1 matrix (p1 × n2_d_plus), no strata dimension
+    OUT total2p double precision,          -- Output: estimated total
+    OUT total2p_var double precision,       -- Output: estimated variance
+    OUT var_due2first_phase double precision, -- Variance due to first phase
+    OUT var_due2second_phase double precision -- Variance due to second phase
 )
 RETURNS record
 AS $$
 import numpy as np
-from scipy.sparse import csr_matrix, csc_matrix, diags
+
+total1p = 0  #
+total2p = 0  #
+total2p_var = 0 
+var_due2first_phase = 0
+var_due2second_phase = 0
+rho = np.array([0])
+delta_z1 = np.array([0])
+e_d = np.array([0])
+e_d_plus = np.array([0])
+u = np.array([[0]])
 
 def check_not_none(param, name):
     if param is None:
         raise ValueError(f"htc_total2p: Parameter '{name}' must not be NULL!")
+
 def check_no_nan(array, name):
     if np.isnan(array).any():
         raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+
 def check_no_zeros(array, name):
     if (array == 0).any():
         raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
 
+# Check _j is valid
 if _j is None or _j <= 0:
     raise ValueError("htc_total2p: '_j' must be a positive integer and not NULL!")
 
+# --- Check required inputs are not NULL ---
 for param, name in [
     (_y_d, "_y_d"), (_y_d_plus, "_y_d_plus"),
     (_z1_d_s1, "_z1_d_s1"), (_z1_d_s2, "_z1_d_s2"),
@@ -66,7 +80,7 @@ for param, name in [
 ]:
     check_not_none(param, name)
 
-# Convert to numpy arrays
+# --- Convert to numpy arrays ---
 y_d = np.array(_y_d)
 y_d_plus = np.array(_y_d_plus)
 z1_d_s1 = np.array(_z1_d_s1)
@@ -81,6 +95,7 @@ n1 = np.array(_n1)
 n2 = np.array(_n2)
 gbeta1 = np.array(_gbeta1)
 
+# --- Check for NULL values (NaNs) ---
 for arr, name in [
     (y_d, "_y_d"), (y_d_plus, "_y_d_plus"),
     (z1_d_s1, "_z1_d_s1"), (z1_d_s2, "_z1_d_s2"), (z1_d_plus, "_z1_d_plus"),
@@ -91,6 +106,7 @@ for arr, name in [
 ]:
     check_no_nan(arr, name)
 
+# --- Check for zeros (only where forbidden) ---
 for arr, name in [
     (pi_star_d, "_pi_star_d"), (pi1_d, "_pi1_d"),
     (pi1_d_s1, "_pi1_d_s1"),
@@ -128,6 +144,7 @@ if n2.ndim != 2 or n2.shape[1] != 1:
 if gbeta1.ndim != 2:
     raise ValueError("htc_total2p: _gbeta1 must be 2D (p1 × n2_d_plus)!")
 
+# --- Check consistency in dimension sizes ---
 if not all(arr.shape[0] == _j for arr in [
     y_d, y_d_plus, z1_d_s1, z1_d_s2, z1_d_plus,
     pi_star_d, pi1_d, pi1_d_s1, pi_star_d_plus, pi2_given1_d_plus, n1, n2
@@ -156,46 +173,77 @@ if gbeta1.shape[1] != y_d_plus.shape[1]:
 if z1_d_plus.shape[1] != z1_d_s1.shape[1] or z1_d_plus.shape[1] != z1_d_s2.shape[1]:
     raise ValueError("htc_total2p: Second dimension (p1) of _z1_d_plus, _z1_d_s1 and _z1_d_s2 must match!")
 
-# --- Compute total2p (not in a loop) ---
+# create full vectors (concatenate over strata) for auxiliary estimates in D
+z1_d_s2_flat = np.concatenate(z1_d_s2, axis=1)
+pi_star_d_flat = np.concatenate(pi_star_d)
+
+z1_d_s1_flat = np.concatenate(z1_d_s1, axis=1)
+pi1_d_s1_flat = np.concatenate(pi1_d_s1)
+
+# evaluate the difference between single-phase estimates of auxiliary vectors between phase 1 and 2 of sampling 
+delta_z1 = np.sum(z1_d_s1_flat / pi1_d_s1_flat, axis = 1) - np.sum(z1_d_s2_flat / pi_star_d_flat, axis = 1)
+
+# cerate sparse matrices for residuals and rho calculation 
+from scipy.sparse import csr_matrix, csc_matrix
+from scipy.sparse import diags
+
+y_d_sparse = csr_matrix(y_d)
+y_d_plus_sparse = csr_matrix(y_d_plus)
+pi_star_d_plus_flat = np.concatenate(pi_star_d_plus) 
+pi_star_d_plus_diag = diags(1/pi_star_d_plus_flat, 0, format="csc")
+
+gbeta1_sparse = csc_matrix(gbeta1)
+delta_z1_sparse = csr_matrix(delta_z1.reshape(-1, 1))  #  reshape to 2D for sparse matrix operations
+
+# Mask rows in y_d where all elements in the second dimension are zero for variance due to 1st phase 
 y_d_indices = [np.nonzero(row)[0] for row in y_d]
 y_d_nonzero = [row[idxs] for row, idxs in zip(y_d, y_d_indices)]
 pi_star_d_nonzero = [row[idxs] for row, idxs in zip(pi_star_d, y_d_indices)]
-total2p = float(np.sum([np.sum(y_d_nonzero[j] / pi_star_d_nonzero[j]) for j in range(_j)]))
+pi1_d_nonzero = [row[idxs] for row, idxs in zip(pi1_d, y_d_indices)]
 
-# Regression estimator part
-z1_d_s2_flat = np.concatenate(z1_d_s2, axis=1)
-pi_star_d_flat = np.concatenate(pi_star_d)
-z1_d_s1_flat = np.concatenate(z1_d_s1, axis=1)
-pi1_d_s1_flat = np.concatenate(pi1_d_s1, axis=1)
-delta_z1 = np.sum(z1_d_s1_flat / pi1_d_s1_flat, axis=1) - np.sum(z1_d_s2_flat / pi_star_d_flat, axis=1)
-delta_z1_sparse = csr_matrix(delta_z1.reshape(-1, 1))
+# Loop over strata (init)
+for j in range(_j):
+    total1p =  total2p + float(np.sum(y_d_nonzero[j] / pi_star_d_nonzero[j]))
+   
+    # variance due to the first phase of sampling 
+    var_due2first_phase += plpy.execute( 
+        f"SELECT * FROM htc_variance_phase1("
+        f"ARRAY{y_d_nonzero[j].tolist()},"
+        f"ARRAY{pi_star_d_nonzero[j].tolist()},"
+        f"ARRAY{pi1_d_nonzero[j].tolist()},"
+        f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase1']
+    
+    z1_d_s2_sparse = csr_matrix(z1_d_s2[j,:,:]) # must be here sparse suports 2D only
+    z1_d_plus_sparse = csc_matrix(z1_d_plus[j, :, :])
+
+    e_d = y_d_sparse[j,:] - (z1_d_s2_sparse.T  @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_sparse.T).T 
+    e_d_plus = y_d_plus_sparse[j,:] - (z1_d_plus_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_sparse.T).T
+
+    e_d = e_d.toarray().ravel()
+    e_d_plus = e_d_plus.toarray().ravel()
+    u = (delta_z1_sparse.T @ gbeta1_sparse).toarray().ravel()
+    
+    # vector multiplication (element-wise)
+    rho = e_d + u * e_d_plus
+    
+    # variance due to the second phase of sampling 
+    var_due2second_phase += plpy.execute( 
+        f"SELECT * FROM htc_variance_phase2("
+        f"ARRAY{rho.tolist()},"
+        f"ARRAY{pi_star_d_plus[j].tolist()},"
+        f"ARRAY{pi2_given1_d_plus[j].tolist()},"
+        f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase2']
+
+# create full vectors (concatenate over strata)
 y_d_plus_flat = np.concatenate(y_d_plus)
 y_d_plus_flat_sparse = csr_matrix(y_d_plus_flat)
-pi_star_d_plus_flat = np.concatenate(pi_star_d_plus)
-pi_star_d_plus_diag = diags(1/pi_star_d_plus_flat, 0, format="csc")
-gbeta1_sparse = csc_matrix(gbeta1)
 
-total2p += float((delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item())
+total2p = total1p + float((delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item())
+total2p_var = var_due2first_phase + var_due2second_phase
 
-# --- Call variance function ---
-var2p, var_due2first_phase, var_due2second_phase = plpy.execute(
-    f"SELECT * FROM htc_var2p("
-    f"{_j},"
-    f"ARRAY{_y_d},"
-    f"ARRAY{_y_d_plus},"
-    f"ARRAY{_z1_d_s1},"
-    f"ARRAY{_z1_d_s2},"
-    f"ARRAY{_z1_d_plus},"
-    f"ARRAY{_pi1_d},"
-    f"ARRAY{_pi1_d_s1},"
-    f"ARRAY{_pi_star_d},"
-    f"ARRAY{_pi_star_d_plus},"
-    f"ARRAY{_pi2_given1_d_plus},"
-    f"ARRAY{_n1},"
-    f"ARRAY{_n2},"
-    f"ARRAY{_gbeta1}"
-    f")"
-)[0].values()
-
-return total2p, var2p, var_due2first_phase, var_due2second_phase
+return total2p, total2p_var, var_due2first_phase, var_due2second_phase
 $$ LANGUAGE plpython3u;
+
+/*
+
+*/
