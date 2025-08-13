@@ -13,7 +13,7 @@ CREATE OR REPLACE FUNCTION htc_gbeta1(
     _sigma boolean,                      -- weighted regression?
     _m integer[][] DEFAULT NULL,          -- (2 × n2_d_plus), required if _sigma=
     OUT gbeta1 double precision[][],  -- (p1 × n2_d_plus)
-    OUT inner_product double precision[][]  -- (p1 × p1
+    OUT inner_product double precision[][])  -- (p1 × p1
 RETURNS record AS $$
 import numpy as np
 from scipy.sparse import csc_matrix, diags
