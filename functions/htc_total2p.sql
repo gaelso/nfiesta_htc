@@ -31,7 +31,11 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     _pi2_given1_d_plus double precision[][],
     _n1 integer[][],
     _n2 integer[][],
-    _gbeta1 double precision[][]
+    _gbeta1 double precision[][],
+    OUT total2p double precision,
+    OUT var2p double precision,
+    OUT var_due2first_phase double precision,
+    OUT var_due2second_phase double precision
 )
 RETURNS record
 AS $$
