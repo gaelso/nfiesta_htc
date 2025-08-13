@@ -73,9 +73,9 @@ if _sigma:
 z1_d_plus_sparse = csc_matrix(z1_d_plus)
 pi_star_d_plus_diag = diags(pi_star_d_plus, 0, format="csc")
 
-print("z1_d_plus.shape:", z1_d_plus.shape)
-print("z1_d_plus[:,:10]:", z1_d_plus[:,:10])
-print("pi_star_d_plus[:10]:", pi_star_d_plus[:10])
+plpy.notice(f"z1_d_plus.shape: {z1_d_plus.shape}")
+plpy.notice(f"z1_d_plus[:,:10]: {z1_d_plus[:,:10]}")
+plpy.notice(f"pi_star_d_plus[:10]: {pi_star_d_plus[:10]}")
 
 # --- Compute g beta matrix ---
 if _sigma:
