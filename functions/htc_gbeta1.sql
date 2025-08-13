@@ -13,8 +13,7 @@ CREATE OR REPLACE FUNCTION htc_gbeta1(
     _sigma boolean,                      -- weighted regression?
     _m integer[][] DEFAULT NULL,          -- (2 × n2_d_plus), required if _sigma=
     OUT gbeta1 double precision[][],  -- (p1 × n2_d_plus)
-    OUT inner_product double precision[][])  -- (p1 × p1
-RETURNS record AS $$
+RETURNS double precision[][] AS $$
 import numpy as np
 from scipy.sparse import csc_matrix, diags
 from scipy.sparse.linalg import spsolve
@@ -88,7 +87,10 @@ else:
     inner_product = z1_d_plus_sparse @ pi_star_d_plus_diag @ z1_d_plus_sparse.T
     inner_product_inverse = spsolve(inner_product, np.eye(inner_product.shape[0]))
     gbeta1 =  csc_matrix(inner_product_inverse) @ z1_d_plus_sparse
-# Return as a nested list (matrix)
+
+ip_dense = inner_product.toarray()
+plpy.notice(f"inner_product[:10,:10]: {ip_dense[:10, :10]}")
+
 return gbeta1.toarray().tolist(), inner_product.toarray().tolist()
 $$ LANGUAGE plpython3u CALLED ON NULL INPUT;
 
