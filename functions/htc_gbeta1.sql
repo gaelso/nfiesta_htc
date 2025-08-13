@@ -91,7 +91,7 @@ else:
 ip_dense = inner_product.toarray()
 plpy.notice(f"inner_product[:10,:10]: {ip_dense[:10, :10]}")
 
-return gbeta1.toarray().tolist(), inner_product.toarray().tolist()
+return gbeta1.toarray().tolist()
 $$ LANGUAGE plpython3u CALLED ON NULL INPUT;
 
 COMMENT ON FUNCTION htc_gbeta1(
