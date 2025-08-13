@@ -532,8 +532,8 @@ CREATE OR REPLACE FUNCTION htc_gbeta1(
     _z1_d_plus double precision[][],     -- (p1 × n2_d_plus)
     _pi_star_d_plus double precision[],  -- (n2_d_plus)
     _sigma boolean,                      -- weighted regression?
-    _m integer[][] DEFAULT NULL,          -- (2 × n2_d_plus), required if _sigma=
-    OUT gbeta1 double precision[][]  -- (p1 × n2_d_plus)
+    _m integer[][] DEFAULT NULL           -- (2 × n2_d_plus), required if _sigma=
+)
 RETURNS double precision[][] AS $$
 import numpy as np
 from scipy.sparse import csc_matrix, diags
