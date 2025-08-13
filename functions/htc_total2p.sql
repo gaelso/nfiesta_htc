@@ -196,7 +196,7 @@ from scipy.sparse import diags
 y_d_sparse = csr_matrix(y_d)
 y_d_plus_sparse = csr_matrix(y_d_plus)
 pi_star_d_plus_flat = np.concatenate(pi_star_d_plus) 
-pi_star_d_plus_diag = diags(pi_star_d_plus_flat, 0, format="csc")
+pi_star_d_plus_diag = diags(1/pi_star_d_plus_flat, 0, format="csc")
 
 gbeta1_sparse = csc_matrix(gbeta1)
 delta_z1_sparse = csr_matrix(delta_z1.reshape(-1, 1))  #  reshape to 2D for sparse matrix operations
