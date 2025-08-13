@@ -595,6 +595,10 @@ pi_star_d_plus_diag = diags(pi_star_d_plus, 0, format="csc")
 
 plpy.notice(f"z1_d_plus.shape: {z1_d_plus.shape}")
 plpy.notice(f"z1_d_plus[:,:10]: {z1_d_plus[:,:10]}")
+
+plpy.notice(f"z1_d_plus_sparse.shape: {z1_d_plus_sparse.shape}")
+plpy.notice(f"z1_d_plus_sparse[:,:10]: {z1_d_plus_sparse[:,:10]}")
+
 plpy.notice(f"pi_star_d_plus[:10]: {pi_star_d_plus[:10]}")
 plpy.notice(f"pi_star_d_plus_diag[:10,:10]: {pi_star_d_plus_diag[:10,:10]}")
 
