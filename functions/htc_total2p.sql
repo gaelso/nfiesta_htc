@@ -187,6 +187,8 @@ delta_z1 = np.sum(z1_d_s1_flat / pi1_d_s1_flat, axis = 1) - np.sum(z1_d_s2_flat 
 from scipy.sparse import csr_matrix, csc_matrix
 from scipy.sparse import diags
 
+y_d_sparse = csr_matrix(y_d)
+y_d_plus_sparse = csr_matrix(y_d_plus)
 pi_star_d_plus_flat = np.concatenate(pi_star_d_plus) 
 pi_star_d_plus_diag = diags(1/pi_star_d_plus_flat, 0, format="csc")
 
@@ -197,38 +199,47 @@ delta_z1_sparse = csr_matrix(delta_z1.reshape(-1, 1))  #  reshape to 2D for spar
 y_d_indices = [np.nonzero(row)[0] for row in y_d]
 y_d_nonzero = [row[idxs] for row, idxs in zip(y_d, y_d_indices)]
 pi_star_d_nonzero = [row[idxs] for row, idxs in zip(pi_star_d, y_d_indices)]
-
+pi1_d_nonzero = [row[idxs] for row, idxs in zip(pi1_d, y_d_indices)]
 
 # Loop over strata (init)
 for j in range(_j):
     total1p =  total2p + float(np.sum(y_d_nonzero[j] / pi_star_d_nonzero[j]))
    
+    # variance due to the first phase of sampling 
+    var_due2first_phase += plpy.execute( 
+        f"SELECT * FROM htc_variance_phase1("
+        f"ARRAY{y_d_nonzero[j].tolist()},"
+        f"ARRAY{pi_star_d_nonzero[j].tolist()},"
+        f"ARRAY{pi1_d_nonzero[j].tolist()},"
+        f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase1']
+    
+    z1_d_s2_sparse = csr_matrix(z1_d_s2[j,:,:]) # must be here sparse suports 2D only
+    z1_d_plus_sparse = csc_matrix(z1_d_plus[j, :, :])
+
+    e_d = y_d_sparse[j,:] - (z1_d_s2_sparse.T  @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_sparse.T).T 
+    e_d_plus = y_d_plus_sparse[j,:] - (z1_d_plus_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_sparse.T).T
+
+    e_d = e_d.toarray().ravel()
+    e_d_plus = e_d_plus.toarray().ravel()
+    u = (delta_z1_sparse.T @ gbeta1_sparse).toarray().ravel()
+    
+    # vector multiplication (element-wise)
+    rho = e_d + u * e_d_plus
+    
+    # variance due to the second phase of sampling 
+    var_due2second_phase += plpy.execute( 
+        f"SELECT * FROM htc_variance_phase2("
+        f"ARRAY{rho.tolist()},"
+        f"ARRAY{pi_star_d_plus[j].tolist()},"
+        f"ARRAY{pi2_given1_d_plus[j].tolist()},"
+        f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase2']
 
 # create full vectors (concatenate over strata)
 y_d_plus_flat = np.concatenate(y_d_plus)
 y_d_plus_flat_sparse = csr_matrix(y_d_plus_flat)
 
 total2p = total1p + float((delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item())
-
-var2p = plpy.execute("SELECT * FROM htc_var2p(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)" % (
-    j,
-    y_d,
-    y_d_plus,
-    z1_d_s1,
-    z1_d_s2,
-    z1_d_plus,
-    pi1_d,
-    pi1_d_s1,
-    pi_star_d,
-    pi_star_d_plus,
-    pi2_given1_d_plus,
-    n1,
-    n2,
-    gbeta1 )) 
-    
-total2p_var = var2p[0]['total2p_var'] 
-var_due2first_phase = var2p[0]['var_due2first_phase']
-var_due2second_phase = var2p[0]['var_due2second_phase']
+total2p_var = var_due2first_phase + var_due2second_phase
 
 return total2p, total2p_var, var_due2first_phase, var_due2second_phase
 $$ LANGUAGE plpython3u;
