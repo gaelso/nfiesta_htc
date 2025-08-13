@@ -3,3 +3,11 @@
 *.o
 results
 *.backup
+.bash_history
+.cache/
+.lesshst
+.local/
+.psql_history
+.sudo_as_admin_successful
+regression.diffs
+regression.out

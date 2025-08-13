@@ -316,7 +316,6 @@ htc_variance_phase2(PG_FUNCTION_ARGS)
             v4 += num / (double)denom;
         }
     }
-
     v4 *= 2.0;
     PG_RETURN_FLOAT8(v3 + v4);
 }
