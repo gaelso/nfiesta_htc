@@ -31,7 +31,7 @@ CREATE OR REPLACE FUNCTION htc_total2p(
     _pi2_given1_d_plus double precision[][], -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
     _n1 integer[][],                       -- Phase 1 sample sizes (j × 1), no zeros allowed
     _n2 integer[][],                       -- Phase 2 sample sizes (j × 1), no zeros allowed
-    _gbeta1 double precision[][],          -- g-beta1 matrix (p1 × n2_d_plus), no strata dimension
+    _gbeta1 double precision[][][],          -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
     OUT total2p double precision,          -- Output: estimated total
     OUT total2p_var double precision,       -- Output: estimated variance
     OUT var_due2first_phase double precision, -- Variance due to first phase
@@ -57,8 +57,12 @@ def check_not_none(param, name):
         raise ValueError(f"htc_total2p: Parameter '{name}' must not be NULL!")
 
 def check_no_nan(array, name):
+    if array.dtype == object:
+        if any(x is None for x in array.flat):
+            raise ValueError(f"htc_total2p:'{name}' must not contain NULL (NaN) values!")
+        array = array.astype(float)
     if np.isnan(array).any():
-        raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+        raise ValueError(f"htc_total2p:'{name}' must not contain NULL (NaN) values!")
 
 def check_no_zeros(array, name):
     if (array == 0).any():
@@ -141,13 +145,13 @@ if n1.ndim != 2 or n1.shape[1] != 1:
     raise ValueError("htc_total2p: _n1 must be 2D (_j × 1)!")
 if n2.ndim != 2 or n2.shape[1] != 1:
     raise ValueError("htc_total2p: _n2 must be 2D (_j × 1)!")
-if gbeta1.ndim != 2:
-    raise ValueError("htc_total2p: _gbeta1 must be 2D (p1 × n2_d_plus)!")
+if gbeta1.ndim != 3:
+    raise ValueError("htc_total2p: _gbeta1 must be 2D (j x p1 × n2_d_plus)!")
 
 # --- Check consistency in dimension sizes ---
 if not all(arr.shape[0] == _j for arr in [
     y_d, y_d_plus, z1_d_s1, z1_d_s2, z1_d_plus,
-    pi_star_d, pi1_d, pi1_d_s1, pi_star_d_plus, pi2_given1_d_plus, n1, n2
+    pi_star_d, pi1_d, pi1_d_s1, pi_star_d_plus, pi2_given1_d_plus, gbeta1, n1, n2
 ]):
     raise ValueError("htc_total2p: All inputs must have exactly _j strata!")
 
@@ -165,13 +169,50 @@ if z1_d_s1.shape[1] != z1_d_s2.shape[1]:
 if z1_d_s2.shape[2] != y_d.shape[1]:
     raise ValueError("htc_total2p: Third dimension (n2_d) of _z1_d_s2 must match _y_d!")
 if z1_d_s1.shape[2] != pi1_d_s1.shape[1]:
-    raise ValueError("htc_total2p: Third dimension (n1_d) of _z1_d_s1 must match _pi1_d_s1!")
+    raise ValueError("htc_total2p: Third dimension (n1_d) of _z1_d_s1 must match second dimentsion of _pi1_d_s1!")
 if z1_d_plus.shape[2] != y_d_plus.shape[1]:
     raise ValueError("htc_total2p: Third dimension (n2_d_plus) of _z1_d_plus must match _y_d_plus!")
-if gbeta1.shape[1] != y_d_plus.shape[1]:
-    raise ValueError("htc_total2p: Second dimension (n2_d_plus) of _gbeta1 must match _y_d_plus!")
+if gbeta1.shape[2] != y_d_plus.shape[1]:
+    raise ValueError("htc_total2p: The third dimension (n2_d_plus) of _gbeta1 must match _y_d_plus!")
 if z1_d_plus.shape[1] != z1_d_s1.shape[1] or z1_d_plus.shape[1] != z1_d_s2.shape[1]:
     raise ValueError("htc_total2p: Second dimension (p1) of _z1_d_plus, _z1_d_s1 and _z1_d_s2 must match!")
+
+# -- Check that n1 is not less than the length of the third dimension of _z1_d_s1 for any stratum and auxiliary variable
+for j in range(z1_d_s1.shape[0]):
+    for p in range(z1_d_s1.shape[1]):
+        if n1[j, 0] < z1_d_s1.shape[2]:
+            raise ValueError(
+                f"htc_total2p: _n1 ({n1[j, 0]}) must not be less than the number of elements in the third dimension of _z1_d_s1 ({z1_d_s1.shape[2]}) for stratum {j+1}, variable {p+1}"
+            )
+
+# -- Check that n2 is not less than the length of the third dimension of _z1_d_s2 for any stratum and auxiliary variable
+for j in range(z1_d_s2.shape[0]):
+    for p in range(z1_d_s2.shape[1]):
+        if n2[j, 0] < z1_d_s2.shape[2]:
+            raise ValueError(
+                f"htc_total2p: _n2 ({n2[j, 0]}) must not be less than the number of elements in the third dimension of _z1_d_s2 ({z1_d_s2.shape[2]}) for stratum {j+1}, variable {p+1}"
+            )
+
+# -- Check that the third dimension of z1_d_s1 is not less than the third dimension of z1_d_
+for j in range(z1_d_s1.shape[0]):
+    for p in range(z1_d_s1.shape[1]):
+        if z1_d_s1.shape[2] < z1_d_s2.shape[2]:
+            raise ValueError("htc_total2p: The third dimension (n1_d) of _z1_d_s1 must not be less than the third dimension (n2_d) of _z1_d_s2 for any stratum or auxiliary variable!")
+
+# -- Check that for all strata, the number of columns in _y_d is not greater than in _y_d_plus
+for j in range(y_d.shape[0]):
+    if y_d.shape[1] > y_d_plus.shape[1]:
+        raise ValueError(
+            f"htc_total2p: The number of columns in _y_d (stratum {j+1}) must not be greater than in _y_d_plus!"
+        )
+
+# -- z1_d_s2 vs z1_d_plus (for each stratum and auxiliary variable)
+for j in range(z1_d_s2.shape[0]):
+    for p in range(z1_d_s2.shape[1]):
+        if z1_d_s2.shape[2] > z1_d_plus.shape[2]:
+            raise ValueError(
+                f"htc_total2p: The third dimension (n2_d={z1_d_s2.shape[2]}) of _z1_d_s2 must not be greater than the third dimension (n2_d_plus={z1_d_plus.shape[2]}) of _z1_d_plus for stratum {j+1}, variable {p+1}"
+            )
 
 # create full vectors (concatenate over strata) for auxiliary estimates in D
 z1_d_s2_flat = np.concatenate(z1_d_s2, axis=1)
@@ -189,11 +230,24 @@ from scipy.sparse import diags
 
 y_d_sparse = csr_matrix(y_d)
 y_d_plus_sparse = csr_matrix(y_d_plus)
-pi_star_d_plus_flat = np.concatenate(pi_star_d_plus) 
-pi_star_d_plus_diag = diags(1/pi_star_d_plus_flat, 0, format="csc")
 
-gbeta1_sparse = csc_matrix(gbeta1)
+# create full vectors (concatenate over strata)
+y_d_plus_flat = np.concatenate(y_d_plus)
+y_d_plus_flat_sparse = csr_matrix(y_d_plus_flat)
+
+pi_star_d_plus_flat = np.concatenate(pi_star_d_plus)
+pi_star_d_plus_flat_diag = diags(1/pi_star_d_plus_flat, 0, format="csc")
+
+gbeta1_flat = np.concatenate(gbeta1, axis=1)
+gbeta1_flat_sparse = csc_matrix(gbeta1_flat)
 delta_z1_sparse = csr_matrix(delta_z1.reshape(-1, 1))  #  reshape to 2D for sparse matrix operations
+
+plpy.notice(f"gbeta1_flat_sparse = {gbeta1_flat_sparse.toarray()}")
+plpy.notice(f"pi_star_d_plus_flat_diag = {pi_star_d_plus_flat_diag.toarray()}")
+plpy.notice(f"y_d_plus_flat_sparse = {y_d_plus_flat_sparse.toarray()}")
+
+beta = gbeta1_flat_sparse @ pi_star_d_plus_flat_diag @ y_d_plus_flat_sparse.T
+plpy.notice(f"beta = {beta.toarray()}")
 
 # Mask rows in y_d where all elements in the second dimension are zero for variance due to 1st phase 
 y_d_indices = [np.nonzero(row)[0] for row in y_d]
@@ -203,7 +257,7 @@ pi1_d_nonzero = [row[idxs] for row, idxs in zip(pi1_d, y_d_indices)]
 
 # Loop over strata (init)
 for j in range(_j):
-    total1p =  total2p + float(np.sum(y_d_nonzero[j] / pi_star_d_nonzero[j]))
+    total1p = total2p + float(np.sum(y_d_nonzero[j] / pi_star_d_nonzero[j]))
    
     # variance due to the first phase of sampling 
     var_due2first_phase += plpy.execute( 
@@ -215,14 +269,24 @@ for j in range(_j):
     
     z1_d_s2_sparse = csr_matrix(z1_d_s2[j,:,:]) # must be here sparse suports 2D only
     z1_d_plus_sparse = csc_matrix(z1_d_plus[j, :, :])
+    gbeta1_sparse= csc_matrix(gbeta1[j, :, :]) 
+    plpy.notice(f"gbeta1_sparse = {gbeta1_sparse.toarray()}")
 
-    e_d = y_d_sparse[j,:] - (z1_d_s2_sparse.T  @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_sparse.T).T 
-    e_d_plus = y_d_plus_sparse[j,:] - (z1_d_plus_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_sparse.T).T
+    #plpy.notice(f"gbeta1_sparse = {gbeta1_sparse.toarray()}")
+    
+    e_d = y_d_sparse[j,:] - (z1_d_s2_sparse.T  @ beta).T 
+    #plpy.notice(f"e_d = {e_d.toarray().ravel()}")
 
+    e_d_plus = y_d_plus_sparse[j,:] - (z1_d_plus_sparse.T @ beta).T
+    #plpy.notice(f"e_d_plus = {e_d_plus.toarray().ravel()}")
+    
     e_d = e_d.toarray().ravel()
     e_d_plus = e_d_plus.toarray().ravel()
-    u = (delta_z1_sparse.T @ gbeta1_sparse).toarray().ravel()
     
+    u = (delta_z1_sparse.T @ gbeta1_sparse).toarray().ravel()
+    plpy.notice(f"u = {u}")
+
+
     # vector multiplication (element-wise)
     rho = e_d + u * e_d_plus
     
@@ -234,11 +298,7 @@ for j in range(_j):
         f"ARRAY{pi2_given1_d_plus[j].tolist()},"
         f"{int(n1[j, 0])}, {int(n2[j, 0])})")[0]['htc_variance_phase2']
 
-# create full vectors (concatenate over strata)
-y_d_plus_flat = np.concatenate(y_d_plus)
-y_d_plus_flat_sparse = csr_matrix(y_d_plus_flat)
-
-total2p = total1p + float((delta_z1_sparse.T @ gbeta1_sparse @ pi_star_d_plus_diag @ y_d_plus_flat_sparse.T).toarray().item())
+total2p = total1p + float((delta_z1_sparse.T @ gbeta1_flat_sparse @ pi_star_d_plus_flat_diag @ y_d_plus_flat_sparse.T).toarray().item())
 total2p_var = var_due2first_phase + var_due2second_phase
 
 return total2p, total2p_var, var_due2first_phase, var_due2second_phase
