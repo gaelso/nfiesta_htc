@@ -25,7 +25,7 @@ IS 'Function returns the md5 checksum of htc.so sourcefile (htc.c).';
 
 CREATE OR REPLACE FUNCTION htc_version_ok(
 ) RETURNS boolean
-AS $$SELECT htc_version() = '6619a0b601d01d9321ca64adc8fe83bb';$$
+AS $$SELECT htc_version() = 'ef0bf053f77c293cde756cbbd8a736f9';$$
 LANGUAGE SQL;
 
 COMMENT ON FUNCTION htc_version_ok(

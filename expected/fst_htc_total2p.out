@@ -1,0 +1,1698 @@
+-- Tests for htc_total2p (JSONB version): each test should raise an error according to the comment
+
+-- 1. Expected: ERROR: ValueError: '_j' must be a positive integer and not NULL!
+SELECT htc_total2p(
+    NULL::integer,                         -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_j' must be a positive integer and not NULL!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 32, in <module>
+    raise ValueError("htc_total2p: '_j' must be a positive integer and not NULL!")
+PL/Python function "htc_total2p"
+
+-- 2. Expected: ERROR: ValueError: '_j' must be a positive integer and not NULL!
+SELECT htc_total2p(
+    0::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_j' must be a positive integer and not NULL!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 32, in <module>
+    raise ValueError("htc_total2p: '_j' must be a positive integer and not NULL!")
+PL/Python function "htc_total2p"
+
+-- 3. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    NULL,                                  -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 35, in <module>
+    y_d = to_list_of_arrays(_y_d_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 4. Expected: ERROR: ValueError: '_y_d' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [null] ]'::jsonb,                   -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_y_d' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 6. Expected: ERROR: ValueError: htc_total2p: _y_d[0] must be 1-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ 1.0 ]'::jsonb,                      -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _y_d[0] must be 1-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 79, in <module>
+    raise ValueError(f"htc_total2p: _y_d[{j}] must be 1-dimensional (shape: ({y_d[j].shape})), got ndim={y_d[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 7. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    NULL::jsonb,                           -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 36, in <module>
+    y_d_plus = to_list_of_arrays(_y_d_plus_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 8. Expected: ERROR: ValueError: htc_total2p: '_y_d_plus' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [null] ]'::jsonb,                   -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_y_d_plus' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 9. Expected: ERROR: ValueError: htc_total2p: _y_d[0] must be 1-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ 1.0 ]'::jsonb,                      -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _y_d_plus[0] must be 1-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 81, in <module>
+    raise ValueError(f"htc_total2p: _y_d_plus[{j}] must be 1-dimensional (shape: ({y_d_plus[j].shape})), got ndim={y_d_plus[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 10. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    NULL::jsonb,                           -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 37, in <module>
+    z1_d_s1 = to_list_of_arrays(_z1_d_s1_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 11. Expected: ERROR: ValueError: htc_total2p: '_z1_d_s1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [ [null] ] ]'::jsonb,               -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_z1_d_s1' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 12. ERROR: ValueError: htc_total2p: _z1_d_s1[0] must be 2-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ 1.0 ]'::jsonb,                      -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _z1_d_s1[0] must be 2-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 93, in <module>
+    raise ValueError(f"htc_total2p: _z1_d_s1[{j}] must be 2-dimensional (shape: ({z1_d_s1[j].shape})), got ndim={z1_d_s1[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 13. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    NULL::jsonb,                           -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 38, in <module>
+    z1_d_s2 = to_list_of_arrays(_z1_d_s2_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 14. Expected: ERROR: ValueError: htc_total2p: '_z1_d_s1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [ [null] ] ]'::jsonb,               -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_z1_d_s2' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 15. Expected: ERROR: ValueError: htc_total2p: _z1_d_s2[0] must be 2-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ 1.0 ]'::jsonb,                      -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _z1_d_s2[0] must be 2-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 95, in <module>
+    raise ValueError(f"htc_total2p: _z1_d_s2[{j}] must be 2-dimensional (shape: ({z1_d_s2[j].shape})), got ndim={z1_d_s2[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 16. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    NULL::jsonb,                           -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 39, in <module>
+    z1_d_plus = to_list_of_arrays(_z1_d_plus_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 17. Expected: ERROR: ValueError: htc_total2p: '_z1_d_plus' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [ [null] ] ]'::jsonb,               -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_z1_d_plus' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 18. Expected: ERROR: ValueError: htc_total2p: _z1_d_plus[0] must be 2-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ 1.0 ]'::jsonb,                      -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _z1_d_plus[0] must be 2-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 97, in <module>
+    raise ValueError(f"htc_total2p: _z1_d_plus[{j}] must be 2-dimensional (shape: ({z1_d_plus[j].shape})), got ndim={z1_d_plus[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 19. _pi1_d
+-- Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    NULL,                                  -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 40, in <module>
+    pi1_d = to_list_of_arrays(_pi1_d_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 20. Expected: ERROR: ValueError: htc_total2p: '_pi1_d' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [null] ]'::jsonb,                   -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi1_d' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 21. Expected: ERROR: ValueError: htc_total2p: '_pi1_d' must not contain zeros!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [0.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi1_d' must not contain zeros!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 68, in <module>
+    check_no_zeros(arr, name)
+  PL/Python function "htc_total2p", line 24, in check_no_zeros
+    raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
+PL/Python function "htc_total2p"
+
+-- 22. Expected: ERROR: ValueError: htc_total2p: _pi1_d[0] must be 1-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ 1.0 ]'::jsonb,                      -- Phase 1 inclusion probabilities for s2 units (j × n2_d) -- not 2D!
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi1_d[0] must be 1-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 83, in <module>
+    raise ValueError(f"htc_total2p: _pi1_d[{j}] must be 1-dimensional (shape: ({pi1_d[j].shape})), got ndim={pi1_d[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 23. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    NULL::jsonb,                           -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 41, in <module>
+    pi1_d_s1 = to_list_of_arrays(_pi1_d_s1_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 24. Expected: ERROR: ValueError: htc_total2p: '_pi1_d_s1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [null] ]'::jsonb,                   -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi1_d_s1' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 25. Expected: ERROR: ValueError: htc_total2p: '_pi1_d_s1' must not contain zeros!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [0.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi1_d_s1' must not contain zeros!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 68, in <module>
+    check_no_zeros(arr, name)
+  PL/Python function "htc_total2p", line 24, in check_no_zeros
+    raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
+PL/Python function "htc_total2p"
+
+-- 26. Expected: ERROR: ValueError: htc_total2p: _pi1_d_s1[0] must be 1-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ 1.0 ]'::jsonb,                      -- Phase 1 inclusion probabilities for s1 units (j × n1_d) -- not 2D!
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi1_d_s1[0] must be 1-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 85, in <module>
+    raise ValueError(f"htc_total2p: _pi1_d_s1[{j}] must be 1-dimensional (shape: ({pi1_d_s1[j].shape})), got ndim={pi1_d_s1[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 27. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    NULL::jsonb,                           -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 42, in <module>
+    pi_star_d = to_list_of_arrays(_pi_star_d_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+--28.  Expected: ERROR: ValueError: htc_total2p: '_pi_star_d' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [null] ]'::jsonb,                   -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi_star_d' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 29. Expected: ERROR: ValueError: htc_total2p: '_pi_star_d' must not contain zeros!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [0.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi_star_d' must not contain zeros!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 68, in <module>
+    check_no_zeros(arr, name)
+  PL/Python function "htc_total2p", line 24, in check_no_zeros
+    raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
+PL/Python function "htc_total2p"
+
+-- 30. Expected: ERROR: ValueError: htc_total2p: _pi_star_d[0] must be 1-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ 1.0 ]'::jsonb,                      -- Phase 2 inclusion probabilities (j × n2_d) -- not 2D!
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi_star_d[0] must be 1-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 87, in <module>
+    raise ValueError(f"htc_total2p: _pi_star_d[{j}] must be 1-dimensional (shape: ({pi_star_d[j].shape})), got ndim={pi_star_d[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 31. ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    NULL::jsonb,                           -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 43, in <module>
+    pi_star_d_plus = to_list_of_arrays(_pi_star_d_plus_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 32. Expected: ERROR: ValueError: htc_total2p: '_pi_star_d_plus' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [null] ]'::jsonb,                   -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi_star_d_plus' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 33. Expected: ERROR: ValueError: htc_total2p: '_pi_star_d_plus' must not contain zeros!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [0.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi_star_d_plus' must not contain zeros!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 68, in <module>
+    check_no_zeros(arr, name)
+  PL/Python function "htc_total2p", line 24, in check_no_zeros
+    raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
+PL/Python function "htc_total2p"
+
+-- 34. Expected: ERROR: ValueError: htc_total2p: _pi_star_d_plus[0] must be 1-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ 1.0 ]'::jsonb,                      -- Inclusion probabilities for Y+ sample (j × n2_d_plus) -- not 2D!
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0] must be 1-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 89, in <module>
+    raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}] must be 1-dimensional (shape: ({pi_star_d_plus[j].shape})), got ndim={pi_star_d_plus[j].ndim}!")
+PL/Python function "htc_total2p"
+
+
+-- 35. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    NULL::jsonb,                           -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 44, in <module>
+    pi2_given1_d_plus = to_list_of_arrays(_pi2_given1_d_plus_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 36. Expected: ERROR: ValueError: htc_total2p: '_pi2_given1_d_plus' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [null] ]'::jsonb,                   -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi2_given1_d_plus' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+--37. Expected: ERROR: ValueError: htc_total2p: '_pi2_given1_d_plus' must not contain zeros!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [0.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_pi2_given1_d_plus' must not contain zeros!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 68, in <module>
+    check_no_zeros(arr, name)
+  PL/Python function "htc_total2p", line 24, in check_no_zeros
+    raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
+PL/Python function "htc_total2p"
+
+-- 38. Expected: ERROR: ValueError: htc_total2p: _pi2_given1_d_plus[0] must be 1-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ 1.0 ]'::jsonb,                      -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus) -- not 2D!
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi2_given1_d_plus[0] must be 1-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 91, in <module>
+    raise ValueError(f"htc_total2p: _pi2_given1_d_plus[{j}] must be 1-dimensional (shape: ({pi2_given1_d_plus[j].shape})), got ndim={pi2_given1_d_plus[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 39. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    NULL::jsonb,                           -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 45, in <module>
+    n1 = np.array(json.loads(_n1_jsonb))
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 40. Expected: ERROR: ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [null] ]'::jsonb,                   -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 17, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+
+-- 41. Expected: ERROR: ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ null ]'::jsonb,                     -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 17, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 42. Expected: ERROR: ValueError: htc_total2p: '_n1' must not contain zeros!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [0] ]'::jsonb,                      -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_n1' must not contain zeros!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 68, in <module>
+    check_no_zeros(arr, name)
+  PL/Python function "htc_total2p", line 24, in check_no_zeros
+    raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
+PL/Python function "htc_total2p"
+
+-- 43. Expected: ERROR: ValueError: htc_total2p: '_n1' must be shape (_j, 1)!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[1]'::jsonb,                          -- Phase 1 sample sizes (j × 1), no zeros allowed (not 2D!)
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                   -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_n1' must be shape (_j, 1)!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 72, in <module>
+    raise ValueError("htc_total2p: '_n1' must be shape (_j, 1)!")
+PL/Python function "htc_total2p"
+
+-- 44. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    NULL::jsonb,                           -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 46, in <module>
+    n2 = np.array(json.loads(_n2_jsonb))
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 45. Expected: ERROR: ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[null]]'::jsonb,                     -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 17, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 46. Expected: ERROR: ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[null]'::jsonb,                     -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);_n2
+ERROR:  ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 17, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 47. Expected: ERROR: ValueError: htc_total2p: '_n2' must not contain zeros!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[0]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  syntax error at or near "_n2"
+LINE 1: _n2
+        ^
+
+-- 48. Expected:  ERROR: ValueError: htc_total2p: '_n2' must be shape (_j, 1)!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[1]'::jsonb,                          -- Phase 2 sample sizes (j × 1), no zeros allowed (not 2D!)
+    '[ [[1.0]] ]'::jsonb                     -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_n2' must be shape (_j, 1)!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 74, in <module>
+    raise ValueError("htc_total2p: '_n2' must be shape (_j, 1)!")
+PL/Python function "htc_total2p"
+
+-- 49. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    NULL::jsonb                            -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 47, in <module>
+    gbeta1 = to_list_of_arrays(_gbeta1_jsonb)
+  PL/Python function "htc_total2p", line 8, in to_list_of_arrays
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+  PL/Python function "htc_total2p", line 338, in loads
+PL/Python function "htc_total2p"
+
+-- 50. Expected: ERROR: ValueError: htc_total2p: '_gbeta1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[null]'::jsonb                      -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_gbeta1' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 51. Expected: ERROR: ValueError: htc_total2p: '_gbeta1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[null]]'::jsonb                      -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_gbeta1' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 52. Expected: ERROR: ValueError: htc_total2p: '_gbeta1' must not contain NULL (NaN) values!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[null]]]'::jsonb                      -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: '_gbeta1' must not contain NULL (NaN) values!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 60, in <module>
+    check_no_nan(arr, name)
+  PL/Python function "htc_total2p", line 19, in check_no_nan
+    raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+PL/Python function "htc_total2p"
+
+-- 53. Expected: ERROR: ValueError: htc_total2p: _gbeta1[0] must be 2-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[1.0]]'::jsonb                       -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension (not 2D!)
+);
+ERROR:  ValueError: htc_total2p: _gbeta1[0] must be 2-dimensional (shape: ((1,))), got ndim=1!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 99, in <module>
+    raise ValueError(f"htc_total2p: _gbeta1[{j}] must be 2-dimensional (shape: ({gbeta1[j].shape})), got ndim={gbeta1[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- 54. Expected: ERROR: ValueError: htc_total2p: _gbeta1[0] must be 2-dimensional (shape: (())), got ndim=0!
+SELECT htc_total2p(
+    1::integer,                            -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                    -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                    -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                        -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                        -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[1.0]'::jsonb                         -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension (not 2D!)
+);
+ERROR:  ValueError: htc_total2p: _gbeta1[0] must be 2-dimensional (shape: (())), got ndim=0!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 99, in <module>
+    raise ValueError(f"htc_total2p: _gbeta1[{j}] must be 2-dimensional (shape: ({gbeta1[j].shape})), got ndim={gbeta1[j].ndim}!")
+PL/Python function "htc_total2p"
+
+-- --- Cross-dimension checks between parameters (JSONB version) ---
+
+-- 55. Expected: ERROR: ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as n2[0,0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0,2.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _n2[0,0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 104, in <module>
+    raise ValueError(f"htc_total2p: _pi1_d[{j}].shape[0] must have same length as _n2[{j},0]!")
+PL/Python function "htc_total2p"
+
+-- 56. Expected: ERROR: ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _y_d[0].shape[0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0,2.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[2]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _y_d[0].shape[0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 106, in <module>
+    raise ValueError(f"htc_total2p: _pi1_d[{j}].shape[0] must have same length as _y_d[{j}].shape[0]!")
+PL/Python function "htc_total2p"
+
+-- 57. Expected: ERROR: ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as z1_d_s2[0].shape[1]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0, 2.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0,2.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[2]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _z1_d_s2[0].shape[1]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 108, in <module>
+    raise ValueError(f"htc_total2p: _pi1_d[{j}].shape[0] must have same length as _z1_d_s2[{j}].shape[1]!")
+PL/Python function "htc_total2p"
+
+-- 58. Expected: ERROR: ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _pi_star_d[0].shape[0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0, 2.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0, 1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0,2.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[2]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _pi_star_d[0].shape[0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 110, in <module>
+    raise ValueError(f"htc_total2p: _pi1_d[{j}].shape[0] must have same length as _pi_star_d[{j}].shape[0]!")
+PL/Python function "htc_total2p"
+
+-- 59. Expected: ERROR: ValueError: htc_total2p: _pi1_d_s1[0].shape[0] must have same length as n1[0,0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0, 2.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0, 1.0]] ]'::jsonb,                     -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0, 1.0] ]'::jsonb,                       -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0,1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[2]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi1_d_s1[0].shape[0] must have same length as _n1[0,0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 113, in <module>
+    raise ValueError(f"htc_total2p: _pi1_d_s1[{j}].shape[0] must have same length as _n1[{j},0]!")
+PL/Python function "htc_total2p"
+
+-- 60. Expected: ERROR: ValueError: htc_total2p: _pi1_d_s1[0].shape[0] must have same length as _z1_d_s1[0].shape[1]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0, 1.0]] ]'::jsonb,                     -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0, 1.0] ]'::jsonb,                       -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[2]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi1_d_s1[0].shape[0] must have same length as _z1_d_s1[0].shape[1]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 115, in <module>
+    raise ValueError(f"htc_total2p: _pi1_d_s1[{j}].shape[0] must have same length as _z1_d_s1[{j}].shape[1]!")
+PL/Python function "htc_total2p"
+
+
+-- 61. Expected: ERROR: ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as _y_d_plus[0].shape[0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0, 1.0] ]'::jsonb,                       -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[1]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as _y_d_plus[0].shape[0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 118, in <module>
+    raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}].shape[0] must have same length as _y_d_plus[{j}].shape[0]!")
+PL/Python function "htc_total2p"
+
+-- 62. Expected: ERROR: ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as _z1_d_plus[0].shape[1]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 1.0] ]'::jsonb,                            -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0, 1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0, 1.0]] ]'::jsonb,                     -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0, 1.0] ]'::jsonb,                       -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0, 1.0] ]'::jsonb,                       -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[2]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as _z1_d_plus[0].shape[1]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 120, in <module>
+    raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}].shape[0] must have same length as _z1_d_plus[{j}].shape[1]!")
+PL/Python function "htc_total2p"
+
+
+-- 63. Expected: ERROR: ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as _pi2_given1_d_plus[0].shape[0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0,1.0]] ]'::jsonb,                      -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0,1.0]] ]'::jsonb,                      -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as _pi2_given1_d_plus[0].shape[0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 122, in <module>
+    raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}].shape[0] must have same length as _pi2_given1_d_plus[{j}].shape[0]!")
+PL/Python function "htc_total2p"
+
+-- 64. Expected: ERROR: ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as gebeta1[0].shape[1]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0,1.0]] ]'::jsonb,                      -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0,1.0]] ]'::jsonb,                      -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0,1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as gebeta1[0].shape[1]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 124, in <module>
+    raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}].shape[0] must have same length as gebeta1[{j}].shape[1]!")
+PL/Python function "htc_total2p"
+
+-- 65: Expected: ERROR: ValueError: htc_total2p: z1_d_s1[0].shape[0] must have the same length (p1) as z1_d_s2[0].shape[0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0,1.0], [1,0]] ]'::jsonb,                      -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0]] ]'::jsonb,                          -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0,1.0]] ]'::jsonb,                      -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0,1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0, 1.0]]]'::jsonb                             -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: z1_d_s1[0].shape[0] must have the same length (p1) as z1_d_s2[0].shape[0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 127, in <module>
+    raise ValueError(f"htc_total2p: z1_d_s1[{j}].shape[0] must have the same length (p1) as z1_d_s2[{j}].shape[0]!")
+PL/Python function "htc_total2p"
+
+-- 66: Expected: ERROR: ValueError: htc_total2p: z1_d_s1[0].shape[0] must have the same length (p1) as z1_d_plus[0].shape[0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0,1.0], [1,0]] ]'::jsonb,               -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0], [1.0]] ]'::jsonb,                   -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0,1.0]] ]'::jsonb,                      -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0, 1.0]]]'::jsonb                        -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: z1_d_s1[0].shape[0] must have the same length (p1) as z1_d_plus[0].shape[0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 130, in <module>
+    raise ValueError(f"htc_total2p: z1_d_s1[{j}].shape[0] must have the same length (p1) as z1_d_plus[{j}].shape[0]!")
+PL/Python function "htc_total2p"
+
+-- 67. Expected: ERROR: ValueError: htc_total2p: z1_d_s1[0].shape[0] must have the same length (p1) as gbeta1[0].shape[0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0, 1.0], [1,0]] ]'::jsonb,              -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0], [1.0]] ]'::jsonb,                   -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0, 1.0], [1.0,1.0]] ]'::jsonb,          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0, 1.0]]]'::jsonb                        -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: z1_d_s1[0].shape[0] must have the same length (p1) as gbeta1[0].shape[0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 133, in <module>
+    raise ValueError(f"htc_total2p: z1_d_s1[{j}].shape[0] must have the same length (p1) as gbeta1[{j}].shape[0]!")
+PL/Python function "htc_total2p"
+
+
+-- 68. Expected: ERROR: ValueError: htc_total2p: _n1[0,0] must not be less than _n2[0,0]!
+SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0, 1.0, 1.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0, 1.0], [1,0]] ]'::jsonb,              -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]] ]'::jsonb,                   -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0, 1.0], [1.0,1.0]] ]'::jsonb,          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0, 1.0, 1.0]]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0, 1.0, 1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[3]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0, 1.0], [1.0, 1.0]]]'::jsonb                        -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+ERROR:  ValueError: htc_total2p: _n1[0,0] must not be less than _n2[0,0]!
+CONTEXT:  Traceback (most recent call last):
+  PL/Python function "htc_total2p", line 136, in <module>
+    raise ValueError(f"htc_total2p: _n1[{j},0] must not be less than _n2[{j},0]!")
+PL/Python function "htc_total2p"
+ ----------------------------------------------- correct calls --------------------------------------------------------------------------
+ -- 69. one stratum call 
+ SELECT htc_total2p(
+    1::integer,                                    -- Number of strata (must be > 0)
+    '[ [1.0] ]'::jsonb,                            -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 2.0] ]'::jsonb,                       -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0, 1.0], [1.0,1.0]] ]'::jsonb,              -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0], [1.0]] ]'::jsonb,                   -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0, 1.0], [1.0,1.0]] ]'::jsonb,          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0] ]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0, 0.0], [0.0, 1.0]]]'::jsonb                        -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+        htc_total2p        
+---------------------------
+ (4,-Infinity,1,-Infinity)
+(1 row)
+
+
+ -- 70. two strata, sample sizes equal
+ SELECT htc_total2p(
+    2::integer,                                           -- Number of strata (must be > 0)
+    '[ [1.0], [1.0] ]'::jsonb,                     -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 2.0], [1.0, 2.0] ]'::jsonb,               -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0, 1.0], [1.0,1.0]], [[1.0, 1.0], [1.0,1.0]] ]'::jsonb,          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0], [1.0]], [[1.0], [1.0]] ]'::jsonb,                   -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0, 1.0], [1.0,1.0]], [[1.0, 1.0], [1.0,1.0]] ]'::jsonb,          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0], [1.0]  ]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0,1.0], [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0], [1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0], [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0,1.0], [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2], [2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1], [1]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0], [1.0, 1.0]]]'::jsonb                        -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+        htc_total2p         
+----------------------------
+ (25,-Infinity,2,-Infinity)
+(1 row)
+
+
+ -- 70. two strata, sample sizes different
+ SELECT htc_total2p(
+    2::integer,                                           -- Number of strata (must be > 0)
+    '[ [1.0], [1.0, 1.0] ]'::jsonb,                     -- Study variable Y from phase 2 sample (j × n2_d)
+    '[ [1.0, 2.0], [1.0, 2.0] ]'::jsonb,               -- Study variable Y+ from full sample (j × n2_d_plus)
+    '[ [[1.0, 1.0], [1.0,1.0]], [[1.0, 1.0], [1.0,1.0]] ]'::jsonb,          -- Phase 1 auxiliary variables for phase 1 sample (j × p1 × n1_d)
+    '[ [[1.0], [1.0]], [[1.0, 0.0], [0.0, 1.0]] ]'::jsonb,                   -- Phase 1 auxiliary variables for phase 2 sample (j × p1 × n2_d)
+    '[ [[1.0, 1.0], [1.0,1.0]], [[1.0, 1.0], [1.0,1.0]] ]'::jsonb,          -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
+    '[ [1.0], [1.0, 1.0]  ]'::jsonb,                            -- Phase 1 inclusion probabilities for s2 units (j × n2_d)
+    '[ [1.0,1.0], [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for s1 units (j × n1_d)
+    '[ [1.0], [1.0, 1.0] ]'::jsonb,                            -- Phase 2 inclusion probabilities (j × n2_d)
+    '[ [1.0,1.0], [1.0,1.0] ]'::jsonb,                        -- Inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[ [1.0,1.0], [1.0,1.0] ]'::jsonb,                        -- Phase 1 inclusion probabilities for Y+ sample (j × n2_d_plus)
+    '[[2], [2]]'::jsonb,                                -- Phase 1 sample sizes (j × 1), no zeros allowed
+    '[[1], [2]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
+    '[[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0], [1.0, 1.0]]]'::jsonb                        -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
+);
+        htc_total2p         
+----------------------------
+ (26,-Infinity,1,-Infinity)
+(1 row)
+
