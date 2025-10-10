@@ -1,15 +1,4 @@
-image: registry.gitlab.com/nfiesta/nfi    # install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
-    - sudo make install
-    - make installcheck
-  artifacts:
-    when: always
-    paths:
-      - "regression.*"
-      - results/
-      - expected/
-    exclude:
-      - "**/.gitkeep"
-    expire_in: 1 dayv:pg16
+image: registry.gitlab.com/nfiesta/nfiesta_devenv:pg16
 
 stages:
   - build
@@ -48,6 +37,17 @@ test1:
     # gitlab complains about dubious ownership in the repo, probably gitlab runner issue (on local machine this is not necessary):
     - git config --global --add safe.directory $(pwd)
     # install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
+    - sudo make install
+    - make installcheck
+  artifacts:
+    when: always
+    paths:
+      - "regression.*"
+      - results/
+      - expected/
+    exclude:
+      - "**/.gitkeep"
+    expire_in: 1 day
     - sudo make install
     - make installcheck
   artifacts:
