@@ -1,4 +1,15 @@
-image: registry.gitlab.com/nfiesta/nfiesta_devenv:pg16
+image: registry.gitlab.com/nfiesta/nfi    # install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
+    - sudo make install
+    - make installcheck
+  artifacts:
+    when: always
+    paths:
+      - "regression.*"
+      - results/
+      - expected/
+    exclude:
+      - "**/.gitkeep"
+    expire_in: 1 dayv:pg16
 
 stages:
   - build
@@ -9,12 +20,13 @@ build1:
   script: 
     # build extension (compilation htc.so only)
     - make htc.so
+    # list generated files for debugging
+    - ls -la *.so *.o version.h 2>/dev/null || true
   artifacts:
     paths:
       - htc.so
-      - version.h
       - htc.o
-      - htc.bc
+      - version.h
     expire_in: 1 hour
 
 test1:
