@@ -48,12 +48,3 @@ test1:
     exclude:
       - "**/.gitkeep"
     expire_in: 1 day
-    - sudo make install
-    - make installcheck
-  artifacts:
-    when: always
-    paths:
-      - regression.diffs
-      - regression.out
-      - results/
-    expire_in: 1 day
