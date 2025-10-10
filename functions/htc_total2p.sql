@@ -39,10 +39,6 @@ from scipy.sparse import csr_matrix, csc_matrix, diags
 def to_list_of_arrays(js, dtype=float):
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
 
-def check_not_none(param, name):
-    if param is None:
-        raise ValueError(f"htc_total2p: Parameter '{name}' must not be NULL!")
-
 def check_no_nan(arrays, name):
     for arr in arrays:
         if arr is None or (isinstance(arr, np.ndarray) and arr.dtype == object and any(x is None for x in arr.flat)):
@@ -79,8 +75,8 @@ n2 = np.array(json.loads(_n2_jsonb))
 gbeta1 = to_list_of_arrays(_gbeta1_jsonb)
 
 # Input checks
-check_not_none(_j, "_j")
 
+# Check lengths and NaNs
 for arr, name in [
     (y_d, "_y_d"), (y_d_plus, "_y_d_plus"),
     (z1_d_s1, "_z1_d_s1"), (z1_d_s2, "_z1_d_s2"), (z1_d_plus, "_z1_d_plus"),

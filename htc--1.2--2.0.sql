@@ -95,10 +95,6 @@ from scipy.sparse import csr_matrix, csc_matrix, diags
 def to_list_of_arrays(js, dtype=float):
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
 
-def check_not_none(param, name):
-    if param is None:
-        raise ValueError(f"htc_total2p: Parameter '{name}' must not be NULL!")
-
 def check_no_nan(arrays, name):
     for arr in arrays:
         if arr is None or (isinstance(arr, np.ndarray) and arr.dtype == object and any(x is None for x in arr.flat)):
@@ -135,8 +131,8 @@ n2 = np.array(json.loads(_n2_jsonb))
 gbeta1 = to_list_of_arrays(_gbeta1_jsonb)
 
 # Input checks
-check_not_none(_j, "_j")
 
+# Check lengths and NaNs
 for arr, name in [
     (y_d, "_y_d"), (y_d_plus, "_y_d_plus"),
     (z1_d_s1, "_z1_d_s1"), (z1_d_s2, "_z1_d_s2"), (z1_d_plus, "_z1_d_plus"),
@@ -377,81 +373,110 @@ SELECT htc_variance_phase2(
 -- <function name="htc_gbeta1" schema="" src="functions/htc_gbeta1.sql">
 /*
 DROP FUNCTION IF EXISTS htc_gbeta1(
+
     double precision[],
     double precision[],
     boolean,
     integer[]
 );
 */
-
 CREATE OR REPLACE FUNCTION htc_gbeta1(
-    _z1_d_plus double precision[][],     -- (p1 × n2_d_plus)
-    _pi_star_d_plus double precision[],  -- (n2_d_plus)
-    _sigma boolean,                      -- weighted regression?
-    _m integer[][] DEFAULT NULL           -- (2 × n2_d_plus), required if _sigma=
+    _j integer,                 -- number of sampling strata (j)
+    _z1_d_plus jsonb,           -- j arrays of p1 × n2_d_plus)
+    _pi_star_d_plus jsonb,      -- j arrays of 1 x n2_d_plus)
+    _sigma boolean,             -- weighted regression?
+    _m jsonb DEFAULT NULL       -- j arrays of (2 × n2_d_plus), required if _sigma=TRUE
 )
 RETURNS double precision[][] AS $$
 import numpy as np
+import json
 from scipy.sparse import csc_matrix, diags
 from scipy.sparse.linalg import spsolve
 
-# --- Helper functions for input checks ---
+# Helper to convert JSONB to list of numpy arrays
+def to_list_of_arrays(js, dtype=float):
+    return [np.array(x, dtype=dtype) for x in json.loads(js)]
+
 def check_not_none(param, name):
     if param is None:
-        raise ValueError(f"htc_gbeta1: Parameter '{name}' must not be NULL!")
+        raise ValueError(f"htc_total2p: Parameter '{name}' must not be NULL!")
 
-def check_no_nan(array, name):
-    if np.isnan(array).any():
-        raise ValueError(f"htc_gbeta1: '{name}' must not contain NULL (NaN) values!")
+def check_no_nan(arrays, name):
+    for arr in arrays:
+        if arr is None or (isinstance(arr, np.ndarray) and arr.dtype == object and any(x is None for x in arr.flat)):
+            raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
+        if arr is None or np.any(np.isnan(arr)):
+            raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 
-def check_no_zeros(array, name):
-    if (array == 0).any():
-        raise ValueError(f"htc_gbeta1: '{name}' must not contain zeros!")
+def check_no_zeros(arrays, name):
+    for arr in arrays:
+        if (arr == 0).any():
+            raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
 
-# --- Check required inputs are not NULL ---
+def check_lengths(arrays, name, expected=None):
+    if expected is not None and len(arrays) != expected:
+        raise ValueError(f"htc_total2p: '{name}' must have length {_j} (got {len(arrays)})!")
+
+# Check _j
+if _j is None or _j <= 0:
+    raise ValueError("htc_total2p: '_j' must be a positive integer and not NULL!")
+
+# --- Check _m if sigma provided
+if _sigma:
+    check_not_none(_m, "_m")
+    m_arr = to_list_of_arrays(_m)
+    check_lengths(m_arr, "_m", expected=_j)
+    check_no_zeros(m_arr, "_m")
+    check_no_nan(m_arr, "_m")
+
+# --- Convert JSONB inputs to list of n umpy arrays ---
+z1_d_plus = to_list_of_arrays(_z1_d_plus)
+pi_star_d_plus = to_list_of_arrays(_pi_star_d_plus)
+
+# --- Check for NULL values (None) ---
 check_not_none(_z1_d_plus, "_z1_d_plus")
 check_not_none(_pi_star_d_plus, "_pi_star_d_plus")
 check_not_none(_sigma, "_sigma")
-if _sigma and _m is None:
-    raise ValueError("htc_gbeta1: '_m' must be provided if _sigma is TRUE!")
 
-# --- Convert to numpy arrays ---
-z1_d_plus = np.array(_z1_d_plus)
-pi_star_d_plus = np.array(_pi_star_d_plus)
-if _sigma:
-    m_arr = np.array(_m)
-
-# --- Check for NULL values (NaNs) ---
+# --- Check for NULL values (NaNs) inside arrays ---
 check_no_nan(z1_d_plus, "_z1_d_plus")
 check_no_nan(pi_star_d_plus, "_pi_star_d_plus")
-if _sigma:
-    check_no_nan(m_arr, "_m")
+
+#--- Check lengths
+check_lengths(z1_d_plus, "_z1_d_plus", expected=_j)
+check_lengths(pi_star_d_plus, "_pi_star_d_plus", expected=_j)
 
 # --- Check for zeros (only where forbidden) ---
 check_no_zeros(pi_star_d_plus, "_pi_star_d_plus")
-if _sigma:
-    check_no_zeros(m_arr, "_m")
 
-# --- Check dimensions ---
-if z1_d_plus.ndim != 2:
-    raise ValueError("htc_gbeta1: _z1_d_plus must be 2D (p1 × n2_d_plus)!")
-if pi_star_d_plus.ndim != 1:
-    raise ValueError("htc_gbeta1: _pi_star_d_plus must be 1D (n2_d_plus)!")
-if z1_d_plus.shape[1] != pi_star_d_plus.shape[0]:
-    raise ValueError("htc_gbeta1: Second dimension (n2_d_plus) of _z1_d_plus must match length of _pi_star_d_plus!")
+for j in range(_j):
+    if z1_d_plus[j].ndim != 2:
+        raise ValueError(f"htc_total2p: _z1_d_plus[{j}] must be 2-dimensional (shape: ({z1_d_plus[j].shape})), got ndim={z1_d_plus[j].ndim}!")
+    if z1_d_plus[j].shape[0] < 1:
+        raise ValueError(f"htc_total2p: _z1_d_plus[{j}] must have at least one row (got {z1_d_plus[j].shape[0]})!")
+    if z1_d_plus[j].shape[1] < 1:
+        raise ValueError(f"htc_total2p: _z1_d_plus[{j}] must have at least one column (got {z1_d_plus[j].shape[1]})!")
+    if pi_star_d_plus[j].ndim != 1:
+        raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}] must be 1-dimensional (shape: ({pi_star_d_plus[j].shape})), got ndim={pi_star_d_plus[j].ndim}!")   
+    if pi_star_d_plus[j].shape[0] != z1_d_plus[j].shape[1]:
+        raise ValueError(f"htc_total2p: Length of _pi_star_d_plus[{j}] ({pi_star_d_plus[j].shape[0]}) must match number of columns of _z1_d_plus[{j}] ({z1_d_plus[j].shape[1]})!")
+
+# --- flatten inputs ---
+z1_d_plus_flat = np.concatenate([z1_d_plus[j] for j in range(_j)], axis=1)
+pi_star_d_plus_flat = np.concatenate([pi_star_d_plus[j] for j in range(_j)]) 
+
+# --- flatten m_arr if sigma provided ---
 if _sigma:
-    if m_arr.ndim != 2 or m_arr.shape[0] != 2:
-        raise ValueError("htc_gbeta1: _m must be 2D (2 × n2_d_plus)!")
-    if m_arr.shape[1] != z1_d_plus.shape[1]:
-        raise ValueError("htc_gbeta1: _m must match n2_d_plus dimension!")
+    m_flat = np.concatenate([m_arr[j] for j in range(_j)], axis=1)
 
 # --- Prepare matrices ---
-z1_d_plus_sparse = csc_matrix(z1_d_plus)
-pi_star_d_plus_diag = diags(1.0 / pi_star_d_plus, 0, format="csc")
+z1_d_plus_sparse = csc_matrix(z1_d_plus_flat)
+pi_star_d_plus_diag = diags(1.0 / pi_star_d_plus_flat, 0, format="csc")
+
 
 # --- Compute g beta matrix ---
 if _sigma:
-    sigma_matrix = diags(m_arr[0, :]**2 / m_arr[1, :], 0, format="csc")
+    sigma_matrix = diags(m_flat[0, :]**2 / m_flat[1, :], 0, format="csc")
     inner_product = z1_d_plus_sparse @ pi_star_d_plus_diag @ sigma_matrix @ z1_d_plus_sparse.T
     inner_product_inverse = spsolve(inner_product, np.eye(inner_product.shape[0]))
     gbeta1 =  csc_matrix(inner_product_inverse) @ z1_d_plus_sparse @ sigma_matrix
@@ -464,10 +489,11 @@ return gbeta1.toarray().tolist()
 $$ LANGUAGE plpython3u CALLED ON NULL INPUT;
 
 COMMENT ON FUNCTION htc_gbeta1(
-    double precision[][],
-    double precision[],
+    integer,
+    jsonb,
+    jsonb,
     boolean,
-    integer[][]
+    jsonb
 ) IS 'Computes the g-beta1 matrix for the two-phase GREG without exhaustive auxiliaries.';
 
 /*
@@ -486,7 +512,8 @@ x3 AS (
     SELECT row_number() OVER () AS gs3,
            1.0 - val AS val
     FROM x2
-) --, z1_d_plus AS (
+),
+z1_d_plus AS (
     SELECT ARRAY[
         ARRAY_AGG(x1.val ORDER BY x1.gs1),
         ARRAY_AGG(x2.val ORDER BY x2.gs2),
@@ -494,8 +521,8 @@ x3 AS (
     ] AS arr
     FROM x1, x2, x3
     WHERE x1.gs1 = x2.gs2 AND x2.gs2 = x3.gs3
-)--,
- --pi_star_d_plus AS (
+),
+pi_star_d_plus AS (
     SELECT array_agg(1.0) AS arr FROM generate_series(1,5000)
 ),
 m_nominal AS (
@@ -509,10 +536,11 @@ m AS (
     FROM m_nominal, m_actual
 )
 SELECT htc_gbeta1(
-    z1_d_plus.arr,
-    pi_star_d_plus.arr,
+    1,                          -- _j (number of strata)
+    to_jsonb(ARRAY[z1_d_plus.arr]),
+    to_jsonb(ARRAY[pi_star_d_plus.arr]),
     TRUE,
-    m.arr
+    to_jsonb(ARRAY[m.arr])
 )
 FROM z1_d_plus, pi_star_d_plus, m;
 */
