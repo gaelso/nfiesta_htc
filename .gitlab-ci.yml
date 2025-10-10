@@ -40,11 +40,8 @@ test1:
     - sudo make install
     - make installcheck
   artifacts:
-    when: always
+    when: on_failure
     paths:
       - "regression.*"
       - results/
-      - expected/
-    exclude:
-      - "**/.gitkeep"
     expire_in: 1 day
