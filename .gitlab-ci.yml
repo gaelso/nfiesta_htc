@@ -7,12 +7,14 @@ stages:
 build1:
   stage: build
   script: 
-    # build extension (compilation htc.so)
-    - make
+    # build extension (compilation htc.so only)
+    - make htc.so
   artifacts:
     paths:
       - htc.so
       - version.h
+      - htc.o
+      - htc.bc
     expire_in: 1 hour
 
 test1:
