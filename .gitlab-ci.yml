@@ -7,20 +7,32 @@ stages:
 build1:
   stage: build
   script: 
-    # build extension (compilation htc.so)
-    - make
+    # build extension (compilation htc.so only)
+    - make htc.so
+    # list generated files for debugging
+    - ls -la *.so *.o version.h 2>/dev/null || true
   artifacts:
     paths:
       - htc.so
+      - htc.o
+      - version.h
+    expire_in: 1 hour
 
 test1:
   stage: test
   script:
-    # start postgres
-    - sudo service postgresql start
-    # create DB user (preferably with same name as Linux user to bypass password provision)
-    - sudo -u postgres psql -c "CREATE USER vagrant SUPERUSER;"
+    # run provision script
+    - sudo bash provision.sh
+    # gitlab complains about dubious ownership in the repo, probably gitlab runner issue (on local machine this is not necessary):
+    - git config --global --add safe.directory $(pwd)
     # install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
     - sudo make install
-    - git config --global --add safe.directory $(pwd)
-    - make installcheck
+    - make installcheck-all
+  artifacts:
+    when: on_failure
+    paths:
+      - regression.diffs
+      - regression.out
+      - results/
+    expire_in: 1 day
+  allow_failure: false

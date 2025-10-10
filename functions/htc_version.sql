@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2022 ÚHÚL
+-- Copyright 2017, 2025 ÚHÚL/NFI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -25,7 +25,7 @@ IS 'Function returns the md5 checksum of htc.so sourcefile (htc.c).';
 
 CREATE OR REPLACE FUNCTION htc_version_ok(
 ) RETURNS boolean
-AS $$SELECT htc_version() = 'c2ba450b7e359fc8ce7be827756be08a  htc.c';$$
+AS $$SELECT htc_version() = 'ef0bf053f77c293cde756cbbd8a736f9';$$
 LANGUAGE SQL;
 
 COMMENT ON FUNCTION htc_version_ok(

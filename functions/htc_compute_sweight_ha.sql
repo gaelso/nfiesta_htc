@@ -1,5 +1,5 @@
 --
--- Copyright 2017, 2022 ÚHÚL
+-- Copyright 2017, 2025 ÚHÚL/NFI
 --
 -- Licensed under the EUPL, Version 1.2 or – as soon they will be approved by the European Commission - subsequent versions of the EUPL (the "Licence");
 -- You may not use this work except in compliance with the Licence.
@@ -12,7 +12,7 @@
 -- See the Licence for the specific language governing permissions and limitations under the Licence.
 --
 
-CREATE FUNCTION htc_compute_sweight_ha(
+CREATE OR REPLACE FUNCTION htc_compute_sweight_ha(
     IN      cluster_id          integer[],
     IN      ldsity              double precision[],
     IN      sweight             double precision[],
