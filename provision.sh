@@ -10,7 +10,7 @@ echo "Starting htc extension provisioning..."
 
 # Update packages and install dependencies
 sudo apt update
-sudo apt install -y python3-numpy python3-scipy
+sudo apt install -y python3-numpy python3-scipy postgresql-plpython3-16
 
 # Configure PostgreSQL
 echo "Configuring PostgreSQL..."
@@ -40,6 +40,9 @@ echo "Installing htc extension..."
 sudo make install
 
 # Create extension in database
+echo "Creating plpython3u extension..."
+sudo -u postgres psql -d postgres -c "CREATE EXTENSION IF NOT EXISTS plpython3u;"
+echo "Creating htc extension..."
 sudo -u postgres psql -d postgres -c "CREATE EXTENSION IF NOT EXISTS htc;"
 
 echo "htc extension provisioning completed successfully."
