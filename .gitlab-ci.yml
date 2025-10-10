@@ -31,6 +31,8 @@ test1:
   artifacts:
     when: on_failure
     paths:
-      - "regression.*"
+      - regression.diffs
+      - regression.out
       - results/
     expire_in: 1 day
+  allow_failure: false
