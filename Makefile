@@ -21,13 +21,10 @@ installcheck:
 total2p:
 	psql -d postgres -c "DROP DATABASE IF EXISTS contrib_regression_htc_total2p;" -c "create database contrib_regression_htc_total2p template contrib_regression_htc;"
 	@echo "# +++ regress total2p  +++"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_htc_total2p" REGRESS="fst_htc_total2p"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_htc_total2p" REGRESS="fst_htc_gbeta1 fst_htc_total2p"
 
 installcheck-all:
-	make installcheck
-	psql -d postgres -c "DROP DATABASE IF EXISTS contrib_regression_htc_total_2p;" -c "create database contrib_regression_htc_total_2p template contrib_regression_htc;"
-	@echo "# +++ regress total2p  +++"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_htc_total_2p" REGRESS="fst_htc_total2p"
+	make installcheck total2p
 
 EXTRA_CLEAN = version.h
 include $(PGXS)
