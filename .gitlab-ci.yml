@@ -38,7 +38,7 @@ test1:
     - git config --global --add safe.directory $(pwd)
     # install extension [htc](https://gitlab.com/nfiesta/nfiesta_htc)
     - sudo make install
-    - make installcheck
+    - make installcheck-all
   artifacts:
     when: on_failure
     paths:
