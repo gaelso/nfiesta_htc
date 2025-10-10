@@ -40,6 +40,6 @@ echo "Installing htc extension..."
 sudo make install
 
 # Create extension in database
-psql -d postgres -c "CREATE EXTENSION IF NOT EXISTS htc;"
+sudo -u postgres psql -d postgres -c "CREATE EXTENSION IF NOT EXISTS htc;"
 
 echo "htc extension provisioning completed successfully."
