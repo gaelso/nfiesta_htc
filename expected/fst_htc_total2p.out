@@ -19,7 +19,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_j' must be a positive integer and not NULL!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 32, in <module>
+  PL/Python function "htc_total2p", line 28, in <module>
     raise ValueError("htc_total2p: '_j' must be a positive integer and not NULL!")
 PL/Python function "htc_total2p"
 
@@ -42,7 +42,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_j' must be a positive integer and not NULL!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 32, in <module>
+  PL/Python function "htc_total2p", line 28, in <module>
     raise ValueError("htc_total2p: '_j' must be a positive integer and not NULL!")
 PL/Python function "htc_total2p"
 
@@ -65,7 +65,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 35, in <module>
+  PL/Python function "htc_total2p", line 31, in <module>
     y_d = to_list_of_arrays(_y_d_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -91,9 +91,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_y_d' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -116,7 +116,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _y_d[0] must be 1-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 79, in <module>
+  PL/Python function "htc_total2p", line 75, in <module>
     raise ValueError(f"htc_total2p: _y_d[{j}] must be 1-dimensional (shape: ({y_d[j].shape})), got ndim={y_d[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -139,7 +139,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 36, in <module>
+  PL/Python function "htc_total2p", line 32, in <module>
     y_d_plus = to_list_of_arrays(_y_d_plus_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -165,9 +165,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_y_d_plus' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -190,7 +190,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _y_d_plus[0] must be 1-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 81, in <module>
+  PL/Python function "htc_total2p", line 77, in <module>
     raise ValueError(f"htc_total2p: _y_d_plus[{j}] must be 1-dimensional (shape: ({y_d_plus[j].shape})), got ndim={y_d_plus[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -213,7 +213,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 37, in <module>
+  PL/Python function "htc_total2p", line 33, in <module>
     z1_d_s1 = to_list_of_arrays(_z1_d_s1_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -239,9 +239,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_z1_d_s1' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -264,7 +264,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _z1_d_s1[0] must be 2-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 93, in <module>
+  PL/Python function "htc_total2p", line 89, in <module>
     raise ValueError(f"htc_total2p: _z1_d_s1[{j}] must be 2-dimensional (shape: ({z1_d_s1[j].shape})), got ndim={z1_d_s1[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -287,7 +287,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 38, in <module>
+  PL/Python function "htc_total2p", line 34, in <module>
     z1_d_s2 = to_list_of_arrays(_z1_d_s2_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -313,9 +313,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_z1_d_s2' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -338,7 +338,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _z1_d_s2[0] must be 2-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 95, in <module>
+  PL/Python function "htc_total2p", line 91, in <module>
     raise ValueError(f"htc_total2p: _z1_d_s2[{j}] must be 2-dimensional (shape: ({z1_d_s2[j].shape})), got ndim={z1_d_s2[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -361,7 +361,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 39, in <module>
+  PL/Python function "htc_total2p", line 35, in <module>
     z1_d_plus = to_list_of_arrays(_z1_d_plus_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -387,9 +387,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_z1_d_plus' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -412,7 +412,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _z1_d_plus[0] must be 2-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 97, in <module>
+  PL/Python function "htc_total2p", line 93, in <module>
     raise ValueError(f"htc_total2p: _z1_d_plus[{j}] must be 2-dimensional (shape: ({z1_d_plus[j].shape})), got ndim={z1_d_plus[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -436,7 +436,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 40, in <module>
+  PL/Python function "htc_total2p", line 36, in <module>
     pi1_d = to_list_of_arrays(_pi1_d_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -462,9 +462,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi1_d' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -487,9 +487,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi1_d' must not contain zeros!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 68, in <module>
+  PL/Python function "htc_total2p", line 64, in <module>
     check_no_zeros(arr, name)
-  PL/Python function "htc_total2p", line 24, in check_no_zeros
+  PL/Python function "htc_total2p", line 20, in check_no_zeros
     raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
 PL/Python function "htc_total2p"
 
@@ -512,7 +512,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi1_d[0] must be 1-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 83, in <module>
+  PL/Python function "htc_total2p", line 79, in <module>
     raise ValueError(f"htc_total2p: _pi1_d[{j}] must be 1-dimensional (shape: ({pi1_d[j].shape})), got ndim={pi1_d[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -535,7 +535,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 41, in <module>
+  PL/Python function "htc_total2p", line 37, in <module>
     pi1_d_s1 = to_list_of_arrays(_pi1_d_s1_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -561,9 +561,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi1_d_s1' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -586,9 +586,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi1_d_s1' must not contain zeros!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 68, in <module>
+  PL/Python function "htc_total2p", line 64, in <module>
     check_no_zeros(arr, name)
-  PL/Python function "htc_total2p", line 24, in check_no_zeros
+  PL/Python function "htc_total2p", line 20, in check_no_zeros
     raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
 PL/Python function "htc_total2p"
 
@@ -611,7 +611,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi1_d_s1[0] must be 1-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 85, in <module>
+  PL/Python function "htc_total2p", line 81, in <module>
     raise ValueError(f"htc_total2p: _pi1_d_s1[{j}] must be 1-dimensional (shape: ({pi1_d_s1[j].shape})), got ndim={pi1_d_s1[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -634,7 +634,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 42, in <module>
+  PL/Python function "htc_total2p", line 38, in <module>
     pi_star_d = to_list_of_arrays(_pi_star_d_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -660,9 +660,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi_star_d' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -685,9 +685,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi_star_d' must not contain zeros!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 68, in <module>
+  PL/Python function "htc_total2p", line 64, in <module>
     check_no_zeros(arr, name)
-  PL/Python function "htc_total2p", line 24, in check_no_zeros
+  PL/Python function "htc_total2p", line 20, in check_no_zeros
     raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
 PL/Python function "htc_total2p"
 
@@ -710,7 +710,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi_star_d[0] must be 1-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 87, in <module>
+  PL/Python function "htc_total2p", line 83, in <module>
     raise ValueError(f"htc_total2p: _pi_star_d[{j}] must be 1-dimensional (shape: ({pi_star_d[j].shape})), got ndim={pi_star_d[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -733,7 +733,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 43, in <module>
+  PL/Python function "htc_total2p", line 39, in <module>
     pi_star_d_plus = to_list_of_arrays(_pi_star_d_plus_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -759,9 +759,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi_star_d_plus' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -784,9 +784,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi_star_d_plus' must not contain zeros!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 68, in <module>
+  PL/Python function "htc_total2p", line 64, in <module>
     check_no_zeros(arr, name)
-  PL/Python function "htc_total2p", line 24, in check_no_zeros
+  PL/Python function "htc_total2p", line 20, in check_no_zeros
     raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
 PL/Python function "htc_total2p"
 
@@ -809,7 +809,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0] must be 1-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 89, in <module>
+  PL/Python function "htc_total2p", line 85, in <module>
     raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}] must be 1-dimensional (shape: ({pi_star_d_plus[j].shape})), got ndim={pi_star_d_plus[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -833,7 +833,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 44, in <module>
+  PL/Python function "htc_total2p", line 40, in <module>
     pi2_given1_d_plus = to_list_of_arrays(_pi2_given1_d_plus_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -859,9 +859,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi2_given1_d_plus' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -884,9 +884,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_pi2_given1_d_plus' must not contain zeros!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 68, in <module>
+  PL/Python function "htc_total2p", line 64, in <module>
     check_no_zeros(arr, name)
-  PL/Python function "htc_total2p", line 24, in check_no_zeros
+  PL/Python function "htc_total2p", line 20, in check_no_zeros
     raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
 PL/Python function "htc_total2p"
 
@@ -909,7 +909,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi2_given1_d_plus[0] must be 1-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 91, in <module>
+  PL/Python function "htc_total2p", line 87, in <module>
     raise ValueError(f"htc_total2p: _pi2_given1_d_plus[{j}] must be 1-dimensional (shape: ({pi2_given1_d_plus[j].shape})), got ndim={pi2_given1_d_plus[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -932,7 +932,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 45, in <module>
+  PL/Python function "htc_total2p", line 41, in <module>
     n1 = np.array(json.loads(_n1_jsonb))
   PL/Python function "htc_total2p", line 338, in loads
 PL/Python function "htc_total2p"
@@ -956,9 +956,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 17, in check_no_nan
+  PL/Python function "htc_total2p", line 13, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -982,9 +982,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 17, in check_no_nan
+  PL/Python function "htc_total2p", line 13, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -1007,9 +1007,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_n1' must not contain zeros!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 68, in <module>
+  PL/Python function "htc_total2p", line 64, in <module>
     check_no_zeros(arr, name)
-  PL/Python function "htc_total2p", line 24, in check_no_zeros
+  PL/Python function "htc_total2p", line 20, in check_no_zeros
     raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
 PL/Python function "htc_total2p"
 
@@ -1032,7 +1032,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_n1' must be shape (_j, 1)!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 72, in <module>
+  PL/Python function "htc_total2p", line 68, in <module>
     raise ValueError("htc_total2p: '_n1' must be shape (_j, 1)!")
 PL/Python function "htc_total2p"
 
@@ -1055,7 +1055,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 46, in <module>
+  PL/Python function "htc_total2p", line 42, in <module>
     n2 = np.array(json.loads(_n2_jsonb))
   PL/Python function "htc_total2p", line 338, in loads
 PL/Python function "htc_total2p"
@@ -1079,9 +1079,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 17, in check_no_nan
+  PL/Python function "htc_total2p", line 13, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -1104,9 +1104,9 @@ SELECT htc_total2p(
 );_n2
 ERROR:  ValueError: htc_total2p: '_n1' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 17, in check_no_nan
+  PL/Python function "htc_total2p", line 13, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -1150,7 +1150,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_n2' must be shape (_j, 1)!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 74, in <module>
+  PL/Python function "htc_total2p", line 70, in <module>
     raise ValueError("htc_total2p: '_n2' must be shape (_j, 1)!")
 PL/Python function "htc_total2p"
 
@@ -1173,7 +1173,7 @@ SELECT htc_total2p(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 47, in <module>
+  PL/Python function "htc_total2p", line 43, in <module>
     gbeta1 = to_list_of_arrays(_gbeta1_jsonb)
   PL/Python function "htc_total2p", line 8, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
@@ -1199,9 +1199,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_gbeta1' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -1224,9 +1224,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_gbeta1' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -1249,9 +1249,9 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: '_gbeta1' must not contain NULL (NaN) values!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 60, in <module>
+  PL/Python function "htc_total2p", line 56, in <module>
     check_no_nan(arr, name)
-  PL/Python function "htc_total2p", line 19, in check_no_nan
+  PL/Python function "htc_total2p", line 15, in check_no_nan
     raise ValueError(f"htc_total2p: '{name}' must not contain NULL (NaN) values!")
 PL/Python function "htc_total2p"
 
@@ -1274,7 +1274,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _gbeta1[0] must be 2-dimensional (shape: ((1,))), got ndim=1!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 99, in <module>
+  PL/Python function "htc_total2p", line 95, in <module>
     raise ValueError(f"htc_total2p: _gbeta1[{j}] must be 2-dimensional (shape: ({gbeta1[j].shape})), got ndim={gbeta1[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -1297,7 +1297,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _gbeta1[0] must be 2-dimensional (shape: (())), got ndim=0!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 99, in <module>
+  PL/Python function "htc_total2p", line 95, in <module>
     raise ValueError(f"htc_total2p: _gbeta1[{j}] must be 2-dimensional (shape: ({gbeta1[j].shape})), got ndim={gbeta1[j].ndim}!")
 PL/Python function "htc_total2p"
 
@@ -1322,7 +1322,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _n2[0,0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 104, in <module>
+  PL/Python function "htc_total2p", line 100, in <module>
     raise ValueError(f"htc_total2p: _pi1_d[{j}].shape[0] must have same length as _n2[{j},0]!")
 PL/Python function "htc_total2p"
 
@@ -1345,7 +1345,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _y_d[0].shape[0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 106, in <module>
+  PL/Python function "htc_total2p", line 102, in <module>
     raise ValueError(f"htc_total2p: _pi1_d[{j}].shape[0] must have same length as _y_d[{j}].shape[0]!")
 PL/Python function "htc_total2p"
 
@@ -1368,7 +1368,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _z1_d_s2[0].shape[1]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 108, in <module>
+  PL/Python function "htc_total2p", line 104, in <module>
     raise ValueError(f"htc_total2p: _pi1_d[{j}].shape[0] must have same length as _z1_d_s2[{j}].shape[1]!")
 PL/Python function "htc_total2p"
 
@@ -1391,7 +1391,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi1_d[0].shape[0] must have same length as _pi_star_d[0].shape[0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 110, in <module>
+  PL/Python function "htc_total2p", line 106, in <module>
     raise ValueError(f"htc_total2p: _pi1_d[{j}].shape[0] must have same length as _pi_star_d[{j}].shape[0]!")
 PL/Python function "htc_total2p"
 
@@ -1414,7 +1414,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi1_d_s1[0].shape[0] must have same length as _n1[0,0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 113, in <module>
+  PL/Python function "htc_total2p", line 109, in <module>
     raise ValueError(f"htc_total2p: _pi1_d_s1[{j}].shape[0] must have same length as _n1[{j},0]!")
 PL/Python function "htc_total2p"
 
@@ -1437,7 +1437,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi1_d_s1[0].shape[0] must have same length as _z1_d_s1[0].shape[1]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 115, in <module>
+  PL/Python function "htc_total2p", line 111, in <module>
     raise ValueError(f"htc_total2p: _pi1_d_s1[{j}].shape[0] must have same length as _z1_d_s1[{j}].shape[1]!")
 PL/Python function "htc_total2p"
 
@@ -1461,7 +1461,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as _y_d_plus[0].shape[0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 118, in <module>
+  PL/Python function "htc_total2p", line 114, in <module>
     raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}].shape[0] must have same length as _y_d_plus[{j}].shape[0]!")
 PL/Python function "htc_total2p"
 
@@ -1484,7 +1484,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as _z1_d_plus[0].shape[1]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 120, in <module>
+  PL/Python function "htc_total2p", line 116, in <module>
     raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}].shape[0] must have same length as _z1_d_plus[{j}].shape[1]!")
 PL/Python function "htc_total2p"
 
@@ -1508,7 +1508,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as _pi2_given1_d_plus[0].shape[0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 122, in <module>
+  PL/Python function "htc_total2p", line 118, in <module>
     raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}].shape[0] must have same length as _pi2_given1_d_plus[{j}].shape[0]!")
 PL/Python function "htc_total2p"
 
@@ -1531,7 +1531,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0].shape[0] must have same length as gebeta1[0].shape[1]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 124, in <module>
+  PL/Python function "htc_total2p", line 120, in <module>
     raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}].shape[0] must have same length as gebeta1[{j}].shape[1]!")
 PL/Python function "htc_total2p"
 
@@ -1554,7 +1554,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: z1_d_s1[0].shape[0] must have the same length (p1) as z1_d_s2[0].shape[0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 127, in <module>
+  PL/Python function "htc_total2p", line 123, in <module>
     raise ValueError(f"htc_total2p: z1_d_s1[{j}].shape[0] must have the same length (p1) as z1_d_s2[{j}].shape[0]!")
 PL/Python function "htc_total2p"
 
@@ -1577,7 +1577,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: z1_d_s1[0].shape[0] must have the same length (p1) as z1_d_plus[0].shape[0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 130, in <module>
+  PL/Python function "htc_total2p", line 126, in <module>
     raise ValueError(f"htc_total2p: z1_d_s1[{j}].shape[0] must have the same length (p1) as z1_d_plus[{j}].shape[0]!")
 PL/Python function "htc_total2p"
 
@@ -1600,7 +1600,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: z1_d_s1[0].shape[0] must have the same length (p1) as gbeta1[0].shape[0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 133, in <module>
+  PL/Python function "htc_total2p", line 129, in <module>
     raise ValueError(f"htc_total2p: z1_d_s1[{j}].shape[0] must have the same length (p1) as gbeta1[{j}].shape[0]!")
 PL/Python function "htc_total2p"
 
@@ -1624,7 +1624,7 @@ SELECT htc_total2p(
 );
 ERROR:  ValueError: htc_total2p: _n1[0,0] must not be less than _n2[0,0]!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_total2p", line 136, in <module>
+  PL/Python function "htc_total2p", line 132, in <module>
     raise ValueError(f"htc_total2p: _n1[{j},0] must not be less than _n2[{j},0]!")
 PL/Python function "htc_total2p"
  ----------------------------------------------- correct calls --------------------------------------------------------------------------
