@@ -1,32 +1,32 @@
--- Tests for htc_gbeta1 (JSONB version): each test should raise an error according to the comment
+-- Tests for htc_gbeta (JSONB version): each test should raise an error according to the comment
 -- 1. Expected: ERROR: ValueError: '_j' must be a positive integer and not NULL!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     NULL::integer,                         -- Number of strata (must be > 0)
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: '_j' must be a positive integer and not NULL!
+ERROR:  ValueError: htc_gbeta: '_j' must be a positive integer and not NULL!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 33, in <module>
-    raise ValueError("htc_total2p: '_j' must be a positive integer and not NULL!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 34, in <module>
+    raise ValueError("htc_gbeta: '_j' must be a positive integer and not NULL!")
+PL/Python function "htc_gbeta"
 -- 2. Expected: ERROR: ValueError: '_j' must be a positive integer and not NULL!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     0::integer,                            -- Number of strata (must be > 0)
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: '_j' must be a positive integer and not NULL!
+ERROR:  ValueError: htc_gbeta: '_j' must be a positive integer and not NULL!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 33, in <module>
-    raise ValueError("htc_total2p: '_j' must be a positive integer and not NULL!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 34, in <module>
+    raise ValueError("htc_gbeta: '_j' must be a positive integer and not NULL!")
+PL/Python function "htc_gbeta"
 -- 3. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     NULL::jsonb,                           -- Phase 1 auxiliaries for full sample (must not be NULL)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
@@ -35,14 +35,14 @@ SELECT htc_gbeta1(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 44, in <module>
+  PL/Python function "htc_gbeta", line 45, in <module>
     z1_d_plus = to_list_of_arrays(_z1_d_plus)
-  PL/Python function "htc_gbeta1", line 9, in to_list_of_arrays
+  PL/Python function "htc_gbeta", line 10, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
-  PL/Python function "htc_gbeta1", line 338, in loads
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 338, in loads
+PL/Python function "htc_gbeta"
 -- 4. Expected: ERROR: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     NULL::jsonb,                           -- Inclusion probabilities for full sample (must not be NULL)
@@ -51,192 +51,192 @@ SELECT htc_gbeta1(
 );
 ERROR:  TypeError: the JSON object must be str, bytes or bytearray, not NoneType
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 45, in <module>
+  PL/Python function "htc_gbeta", line 46, in <module>
     pi_star_d_plus = to_list_of_arrays(_pi_star_d_plus)
-  PL/Python function "htc_gbeta1", line 9, in to_list_of_arrays
+  PL/Python function "htc_gbeta", line 10, in to_list_of_arrays
     return [np.array(x, dtype=dtype) for x in json.loads(js)]
-  PL/Python function "htc_gbeta1", line 338, in loads
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 338, in loads
+PL/Python function "htc_gbeta"
 -- 5. Expected: ERROR: ValueError: Parameter '_sigma' must not be NULL!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
     NULL::boolean,                         -- Weighted regression flag (must not be NULL)
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: Parameter '_sigma' must not be NULL!
+ERROR:  ValueError: htc_gbeta: Parameter '_sigma' must not be NULL!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 50, in <module>
+  PL/Python function "htc_gbeta", line 51, in <module>
     check_not_none(_sigma, "_sigma")
-  PL/Python function "htc_gbeta1", line 13, in check_not_none
-    raise ValueError(f"htc_total2p: Parameter '{name}' must not be NULL!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 14, in check_not_none
+    raise ValueError(f"htc_gbeta: Parameter '{name}' must not be NULL!")
+PL/Python function "htc_gbeta"
 -- 6. Expected: ERROR: ValueError: Parameter '_m' must not be NULL!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
     TRUE,                                  -- Weighted regression flag (TRUE requires _m)
     NULL::jsonb                            -- Weight matrix (required when _sigma=TRUE)
 );
-ERROR:  ValueError: htc_total2p: Parameter '_m' must not be NULL!
+ERROR:  ValueError: htc_gbeta: Parameter '_m' must not be NULL!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 37, in <module>
+  PL/Python function "htc_gbeta", line 38, in <module>
     check_not_none(_m, "_m")
-  PL/Python function "htc_gbeta1", line 13, in check_not_none
-    raise ValueError(f"htc_total2p: Parameter '{name}' must not be NULL!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 14, in check_not_none
+    raise ValueError(f"htc_gbeta: Parameter '{name}' must not be NULL!")
+PL/Python function "htc_gbeta"
 -- 7. Expected: ERROR: ValueError: '_z1_d_plus' must have length 1 (got 2)!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata (expecting 1)
     '[ [[1.0]], [[2.0]] ]'::jsonb,         -- Phase 1 auxiliaries for full sample (has 2 elements)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: '_z1_d_plus' must have length 1 (got 2)!
+ERROR:  ValueError: htc_gbeta: '_z1_d_plus' must have length 1 (got 2)!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 57, in <module>
+  PL/Python function "htc_gbeta", line 58, in <module>
     check_lengths(z1_d_plus, "_z1_d_plus", expected=_j)
-  PL/Python function "htc_gbeta1", line 29, in check_lengths
-    raise ValueError(f"htc_total2p: '{name}' must have length {_j} (got {len(arrays)})!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 30, in check_lengths
+    raise ValueError(f"htc_gbeta: '{name}' must have length {_j} (got {len(arrays)})!")
+PL/Python function "htc_gbeta"
 -- 8. Expected: ERROR: ValueError: '_pi_star_d_plus' must have length 1 (got 2)!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata (expecting 1)
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     '[ [1.0], [2.0] ]'::jsonb,             -- Inclusion probabilities for full sample (has 2 elements)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: '_pi_star_d_plus' must have length 1 (got 2)!
+ERROR:  ValueError: htc_gbeta: '_pi_star_d_plus' must have length 1 (got 2)!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 58, in <module>
+  PL/Python function "htc_gbeta", line 59, in <module>
     check_lengths(pi_star_d_plus, "_pi_star_d_plus", expected=_j)
-  PL/Python function "htc_gbeta1", line 29, in check_lengths
-    raise ValueError(f"htc_total2p: '{name}' must have length {_j} (got {len(arrays)})!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 30, in check_lengths
+    raise ValueError(f"htc_gbeta: '{name}' must have length {_j} (got {len(arrays)})!")
+PL/Python function "htc_gbeta"
 -- 9. Expected: ERROR: ValueError: '_pi_star_d_plus' must not contain zeros!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     '[ [0.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (contains zero)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: '_pi_star_d_plus' must not contain zeros!
+ERROR:  ValueError: htc_gbeta: '_pi_star_d_plus' must not contain zeros!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 61, in <module>
+  PL/Python function "htc_gbeta", line 62, in <module>
     check_no_zeros(pi_star_d_plus, "_pi_star_d_plus")
-  PL/Python function "htc_gbeta1", line 25, in check_no_zeros
-    raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 26, in check_no_zeros
+    raise ValueError(f"htc_gbeta: '{name}' must not contain zeros!")
+PL/Python function "htc_gbeta"
 -- 10. Expected: ERROR: ValueError: _z1_d_plus[0] must be 2-dimensional!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [1.0] ]'::jsonb,                    -- Phase 1 auxiliaries for full sample (1D instead of 2D)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: _z1_d_plus[0] must be 2-dimensional (shape: ((1,))), got ndim=1!
+ERROR:  ValueError: htc_gbeta: _z1_d_plus[0] must be 2-dimensional (shape: ((1,))), got ndim=1!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 65, in <module>
-    raise ValueError(f"htc_total2p: _z1_d_plus[{j}] must be 2-dimensional (shape: ({z1_d_plus[j].shape})), got ndim={z1_d_plus[j].ndim}!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 66, in <module>
+    raise ValueError(f"htc_gbeta: _z1_d_plus[{j}] must be 2-dimensional (shape: ({z1_d_plus[j].shape})), got ndim={z1_d_plus[j].ndim}!")
+PL/Python function "htc_gbeta"
 -- 11. Expected: ERROR: ValueError: _pi_star_d_plus[0] must be 1-dimensional!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     '[ [[1.0]] ]'::jsonb,                  -- Inclusion probabilities for full sample (2D instead of 1D)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: _pi_star_d_plus[0] must be 1-dimensional (shape: ((1, 1))), got ndim=2!
+ERROR:  ValueError: htc_gbeta: _pi_star_d_plus[0] must be 1-dimensional (shape: ((1, 1))), got ndim=2!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 71, in <module>
-    raise ValueError(f"htc_total2p: _pi_star_d_plus[{j}] must be 1-dimensional (shape: ({pi_star_d_plus[j].shape})), got ndim={pi_star_d_plus[j].ndim}!")   
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 72, in <module>
+    raise ValueError(f"htc_gbeta: _pi_star_d_plus[{j}] must be 1-dimensional (shape: ({pi_star_d_plus[j].shape})), got ndim={pi_star_d_plus[j].ndim}!")   
+PL/Python function "htc_gbeta"
 -- 12. Expected: ERROR: ValueError: _z1_d_plus[0] must have at least one row!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[]] ]'::jsonb,                     -- Phase 1 auxiliaries for full sample (empty matrix)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: _z1_d_plus[0] must have at least one column (got 0)!
+ERROR:  ValueError: htc_gbeta: _z1_d_plus[0] must have at least one column (got 0)!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 69, in <module>
-    raise ValueError(f"htc_total2p: _z1_d_plus[{j}] must have at least one column (got {z1_d_plus[j].shape[1]})!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 70, in <module>
+    raise ValueError(f"htc_gbeta: _z1_d_plus[{j}] must have at least one column (got {z1_d_plus[j].shape[1]})!")
+PL/Python function "htc_gbeta"
 -- 13. Expected: ERROR: ValueError: Length of _pi_star_d_plus[0] must match number of columns of _z1_d_plus[0]!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[1.0, 2.0]] ]'::jsonb,             -- Phase 1 auxiliaries for full sample (1×2 matrix)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (length 1, but matrix has 2 columns)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-ERROR:  ValueError: htc_total2p: Length of _pi_star_d_plus[0] (1) must match number of columns of _z1_d_plus[0] (2)!
+ERROR:  ValueError: htc_gbeta: Length of _pi_star_d_plus[0] (1) must match number of columns of _z1_d_plus[0] (2)!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 73, in <module>
-    raise ValueError(f"htc_total2p: Length of _pi_star_d_plus[{j}] ({pi_star_d_plus[j].shape[0]}) must match number of columns of _z1_d_plus[{j}] ({z1_d_plus[j].shape[1]})!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 74, in <module>
+    raise ValueError(f"htc_gbeta: Length of _pi_star_d_plus[{j}] ({pi_star_d_plus[j].shape[0]}) must match number of columns of _z1_d_plus[{j}] ({z1_d_plus[j].shape[1]})!")
+PL/Python function "htc_gbeta"
 -- 14. Expected: ERROR: ValueError: htc_total2p: '_m' must have length 1 (got 2)!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata (expecting 1)
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
     TRUE,                                  -- Weighted regression flag (requires _m)
     '[ [[1.0]], [[2.0]] ]'::jsonb          -- Weight matrix (has 2 elements instead of 1)
 );
-ERROR:  ValueError: htc_total2p: '_m' must have length 1 (got 2)!
+ERROR:  ValueError: htc_gbeta: '_m' must have length 1 (got 2)!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 39, in <module>
+  PL/Python function "htc_gbeta", line 40, in <module>
     check_lengths(m_arr, "_m", expected=_j)
-  PL/Python function "htc_gbeta1", line 29, in check_lengths
-    raise ValueError(f"htc_total2p: '{name}' must have length {_j} (got {len(arrays)})!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 30, in check_lengths
+    raise ValueError(f"htc_gbeta: '{name}' must have length {_j} (got {len(arrays)})!")
+PL/Python function "htc_gbeta"
 -- 15. Expected: ERROR: ValueError: '_m' must not contain zeros!
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[1.0]] ]'::jsonb,                  -- Phase 1 auxiliaries for full sample (j × p1 × n2_d_plus)
     '[ [1.0] ]'::jsonb,                    -- Inclusion probabilities for full sample (j × n2_d_plus)
     TRUE,                                  -- Weighted regression flag (requires _m)
     '[ [[1.0], [0.0]] ]'::jsonb            -- Weight matrix (contains zero)
 );
-ERROR:  ValueError: htc_total2p: '_m' must not contain zeros!
+ERROR:  ValueError: htc_gbeta: '_m' must not contain zeros!
 CONTEXT:  Traceback (most recent call last):
-  PL/Python function "htc_gbeta1", line 40, in <module>
+  PL/Python function "htc_gbeta", line 41, in <module>
     check_no_zeros(m_arr, "_m")
-  PL/Python function "htc_gbeta1", line 25, in check_no_zeros
-    raise ValueError(f"htc_total2p: '{name}' must not contain zeros!")
-PL/Python function "htc_gbeta1"
+  PL/Python function "htc_gbeta", line 26, in check_no_zeros
+    raise ValueError(f"htc_gbeta: '{name}' must not contain zeros!")
+PL/Python function "htc_gbeta"
 -- 16. Expected: SUCCESS: Valid input for unweighted regression
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[1.0, 2.0], [3.0, 4.0]] ]'::jsonb, -- Phase 1 auxiliaries for full sample (2×2 matrix)
     '[ [0.5, 0.8] ]'::jsonb,               -- Inclusion probabilities for full sample (length 2)
     FALSE,                                 -- Weighted regression flag
     NULL                                   -- Weight matrix (not needed when _sigma=FALSE)
 );
-                              htc_gbeta1                              
-----------------------------------------------------------------------
- {{-1.0000000000000004,1.2000000000000002},{0.5,-0.3999999999999999}}
+                                 htc_gbeta                                 
+---------------------------------------------------------------------------
+ [[[-1.0000000000000004, 1.2000000000000002], [0.5, -0.3999999999999999]]]
 (1 row)
 
 -- 17. Expected: SUCCESS: Valid input for weighted regression
-SELECT htc_gbeta1(
+SELECT htc_gbeta(
     1::integer,                            -- Number of strata
     '[ [[1.0, 2.0], [3.0, 4.0]] ]'::jsonb, -- Phase 1 auxiliaries for full sample (2×2 matrix)
     '[ [0.5, 0.8] ]'::jsonb,               -- Inclusion probabilities for full sample (length 2)
     TRUE,                                  -- Weighted regression flag (requires _m)
     '[ [[4.0, 5.0], [2.0, 3.0]] ]'::jsonb  -- Weight matrix (2×2 matrix matching z1_d_plus)
 );
-                                    htc_gbeta1                                     
------------------------------------------------------------------------------------
- {{-1.000000000000004,1.200000000000003},{0.5000000000000018,-0.4000000000000013}}
+                                       htc_gbeta                                        
+----------------------------------------------------------------------------------------
+ [[[-1.000000000000004, 1.200000000000003], [0.5000000000000018, -0.4000000000000013]]]
 (1 row)
 

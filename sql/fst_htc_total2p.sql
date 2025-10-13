@@ -1267,3 +1267,60 @@ SELECT htc_total2p(
     '[[1], [2]]'::jsonb,                                -- Phase 2 sample sizes (j × 1), no zeros allowed
     '[[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0], [1.0, 1.0]]]'::jsonb                        -- g-beta1 matrix (j x p1 × n2_d_plus), j corresponds to strata dimension
 );
+
+/*
+-- test total2p on forest area, CZECH NFI
+WITH w_d_s1 AS MATERIALIZED (
+     SELECT 
+     ARRAY[ARRAY[
+      ARRAY_AGG(CASE WHEN ps_nfi2_luse = 100 THEN 1 ELSE 0 END ORDER BY pid)::double precision[],
+      ARRAY_AGG(CASE WHEN ps_nfi2_luse = 100 THEN 0 ELSE 1 END ORDER BY pid)::double precision[]]] AS z1_d_s1,
+      ARRAY[array_agg(1/25::double precision)] AS pi1_d_s1
+     FROM photogrammetry.f_p_plot_attribute
+     WHERE nfi_cycle = 300 AND data_validity
+ ), w_d_plus AS MATERIALIZED (
+ SELECT 
+   ARRAY[array_agg(CASE WHEN t2.fao_landuse = 1400 THEN 1.0 ELSE 0.0 END ORDER BY t1.pid)::double precision[]] AS y_d_plus,
+   ARRAY[
+      ARRAY_AGG(CASE WHEN t1.ps_nfi_luse = 100 THEN 1.0 ELSE 0.0 END ORDER BY t2.pid)::double precision[],
+      ARRAY_AGG(CASE WHEN t1.ps_nfi_luse = 100 THEN 0.0 ELSE 1.0 END ORDER BY t2.pid)::double precision[]
+   ] AS z1_d_plus,
+    array_agg(1/200::double precision) AS pi_star_d_plus,
+    ARRAY[array_agg(1/8::double precision)] AS pi2_given1_d_plus,
+    ARRAY[array_agg(1/25::double precision)] AS pi1_d
+ FROM 
+     analytical.t_plots_derived AS t1 
+ INNER JOIN 
+     analytical.t_plots_field_data AS t2
+  ON t1.nfi_cycle = 300 AND t1.is_latest AND t1.version = 100  AND t2.nfi_cycle = 300 AND t2.is_latest AND t2.version = 100 AND t1.pid = t2.pid
+), w_gbeta1 AS MATERIALIZED (
+ SELECT 
+     htc_gbeta(
+         1,                                 -- _j (number of strata)
+         to_jsonb(ARRAY[z1_d_plus]),        -- _z1_d_plus (as JSONB)
+         to_jsonb(ARRAY[pi_star_d_plus]),   -- _pi_star_d_plus (as JSONB)
+         FALSE,                              -- _sigma (weighted regression
+         NULL::jsonb
+     ) AS gbeta1
+ FROM w_d_plus
+), w_total2p AS MATERIALIZED (
+ SELECT 
+     htc_total2p(
+         1,                                      -- _j
+         to_jsonb(w_d_plus.y_d_plus),           -- _y_d_jsonb
+         to_jsonb(w_d_plus.y_d_plus),           -- _y_d_plus_jsonb
+         to_jsonb(w_d_s1.z1_d_s1),              -- _z1_d_s1_jsonb
+         to_jsonb(ARRAY[w_d_plus.z1_d_plus]),   -- _z1_d_s2_jsonb
+         to_jsonb(ARRAY[w_d_plus.z1_d_plus]),   -- _z1_d_plus_jsonb
+         to_jsonb(w_d_plus.pi1_d),              -- _pi1_d_jsonb
+         to_jsonb(w_d_s1.pi1_d_s1),             -- _pi1_d_s1_jsonb
+         to_jsonb(ARRAY[w_d_plus.pi_star_d_plus]), -- _pi_star_d_jsonb
+         to_jsonb(ARRAY[w_d_plus.pi_star_d_plus]), -- _pi_star_d_plus_jsonb
+         to_jsonb(w_d_plus.pi2_given1_d_plus),  -- _pi2_given1_d_plus_jsonb
+         to_jsonb(ARRAY[ARRAY[315429]]),        -- _n1_jsonb
+         to_jsonb(ARRAY[ARRAY[39407]]),         -- _n2_jsonb
+        w_gbeta1.gbeta1				        -- _gbeta1_jsonb
+     ) AS total2p
+     FROM w_d_s1, w_d_plus, w_gbeta1)
+ SELECT (total2p).* FROM w_total2p;
+*/
