@@ -28,13 +28,15 @@ echo "Configuring PostgreSQL..."
 # Stop PostgreSQL service
 sudo service postgresql stop
 
-# Remove old database cluster with wrong locale
+# Remove old database cluster with wrong locale - force complete cleanup
 sudo rm -rf /var/lib/postgresql/16/main
+sudo rm -rf /var/lib/postgresql/16/main.*
+sudo mkdir -p /var/lib/postgresql/16
 sudo mkdir -p /var/lib/postgresql/16/main
-sudo chown postgres:postgres /var/lib/postgresql/16/main
+sudo chown -R postgres:postgres /var/lib/postgresql/16
 
 # Initialize new database cluster with C locale
-sudo -u postgres /usr/lib/postgresql/16/bin/initdb --locale=C --encoding=UTF8 -D /var/lib/postgresql/16/main
+sudo -u postgres /usr/lib/postgresql/16/bin/initdb --locale=C --encoding=UTF8 --auth=trust -D /var/lib/postgresql/16/main
 
 # Add vagrant user to pg_hba.conf for network access
 sudo sed -i "/host    all             all             127.0.0.1\/32            scram-sha-256/ a host    all             vagrant         172.0.0.0\/8              scram-sha-256" /etc/postgresql/16/main/pg_hba.conf
