@@ -17,12 +17,12 @@ pg_regress := /usr/lib/postgresql/16/lib/pgxs/src/test/regress/pg_regress
 installcheck:
 	psql -d postgres -c "DROP DATABASE IF EXISTS contrib_regression_htc;"
 	@echo "# +++ regress install-check in  +++"
-	$(pg_regress) --inputdir=./ --bindir='$(BINDIR)' --dbname=contrib_regression_htc install so_version htc htc_random_data htc_random
+	LC_ALL=C LANG=C $(pg_regress) --inputdir=./ --bindir='$(BINDIR)' --dbname=contrib_regression_htc install so_version htc htc_random_data htc_random
 
 total2p:
 	psql -d postgres -c "DROP DATABASE IF EXISTS contrib_regression_htc_total2p;" -c "create database contrib_regression_htc_total2p template contrib_regression_htc;"
 	@echo "# +++ regress total2p  +++"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_htc_total2p" REGRESS="fst_htc_gbeta fst_htc_total2p"
+	LC_ALL=C LANG=C make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_htc_total2p" REGRESS="fst_htc_gbeta fst_htc_total2p"
 
 installcheck-all:
 	make installcheck total2p

@@ -8,18 +8,35 @@ set -e  # Exit on any error
 
 echo "Starting htc extension provisioning..."
 
+# Set locale to avoid perl warnings
+export LC_ALL=C
+export LANG=C
+# Set locale for the entire session
+echo "export LC_ALL=C" >> ~/.bashrc
+echo "export LANG=C" >> ~/.bashrc
+
 # Update packages and install dependencies
 sudo apt update
-sudo apt install -y python3-numpy python3-scipy postgresql-plpython3-16
+# Update packages and install dependencies
+sudo apt update
+sudo apt install -y python3-numpy python3-scipy postgresql-plpython3-16 locales
+# Generate C locale 
+sudo locale-gen C
 
-# Configure PostgreSQL
+# Configure PostgreSQL - reinitialize with C locale
 echo "Configuring PostgreSQL..."
-# turn off JIT
-sudo sed -i "s/#jit = on/jit = off/" /etc/postgresql/16/main/postgresql.conf
-sudo sed -i "s/#max_locks_per_transaction = 64/max_locks_per_transaction = 256/" /etc/postgresql/16/main/postgresql.conf
-sudo sed -i "s/#from_collapse_limit = 8/from_collapse_limit = 80/" /etc/postgresql/16/main/postgresql.conf
-sudo sed -i "s/#join_collapse_limit = 8/join_collapse_limit = 80/" /etc/postgresql/16/main/postgresql.conf
-sudo sed -i "s/#listen_addresses = 'localhost'/listen_addresses = '*'/" /etc/postgresql/16/main/postgresql.conf
+# Stop PostgreSQL service
+sudo service postgresql stop
+
+# Remove old database cluster with wrong locale
+sudo rm -rf /var/lib/postgresql/16/main
+sudo mkdir -p /var/lib/postgresql/16/main
+sudo chown postgres:postgres /var/lib/postgresql/16/main
+
+# Initialize new database cluster with C locale
+sudo -u postgres /usr/lib/postgresql/16/bin/initdb --locale=C --encoding=UTF8 -D /var/lib/postgresql/16/main
+
+# Add vagrant user to pg_hba.conf for network access
 sudo sed -i "/host    all             all             127.0.0.1\/32            scram-sha-256/ a host    all             vagrant         172.0.0.0\/8              scram-sha-256" /etc/postgresql/16/main/pg_hba.conf
 
 # Restart PostgreSQL to apply configuration
