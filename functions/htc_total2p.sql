@@ -10,20 +10,20 @@ DROP FUNCTION IF EXISTS htc_total2p(
 */
 
 CREATE OR REPLACE FUNCTION htc_total2p(
-    _j integer,
-    _y_d_jsonb jsonb,
-    _y_d_plus_jsonb jsonb,
-    _z1_d_s1_jsonb jsonb,
-    _z1_d_s2_jsonb jsonb,
-    _z1_d_plus_jsonb jsonb,
-    _pi1_d_jsonb jsonb,
-    _pi1_d_s1_jsonb jsonb,
-    _pi_star_d_jsonb jsonb,
-    _pi_star_d_plus_jsonb jsonb,
-    _pi2_given1_d_plus_jsonb jsonb,
-    _n1_jsonb jsonb,
-    _n2_jsonb jsonb,
-    _gbeta1_jsonb jsonb,
+    _j integer, -- number of sampling strata (j)
+    _y_d_jsonb jsonb, -- j arrays of n2_d[j] (y values for sampled units in second phase, plots outside D use zeroes)
+    _y_d_plus_jsonb jsonb, -- j arrays of n2_d_plus[j] (y values for sampled units in second phase, plots outside D+ use zeroes)
+    _z1_d_s1_jsonb jsonb, -- j arrays of (p1 × n1_d[j]) (phase 1 auxiliaries for sampled units in first phase, plots outside D use zeroes)
+    _z1_d_s2_jsonb jsonb, --  j arrays of (p1 × n2_d[j]) (phase 1 auxiliaries for sampled units in second phase, plots outside D use zeroes)
+    _z1_d_plus_jsonb jsonb, -- j arrays of (p1 × n2_d_plus[j]) (phase 1 auxiliaries for sampled units in second phase, plots outside D+ use zeroes)
+    _pi1_d_jsonb jsonb, -- j arrays of (1 × n2_d[j]) (inclusion densities for sampled units in second phase)
+    _pi1_d_s1_jsonb jsonb, -- j arrays of (1 × n1_d[j]) (inclusion densities for sampled units in first phase)
+    _pi_star_d_jsonb jsonb, -- j arrays of (1 × n2_d[j]) (inclusion densities for sampled units in second phase, adjusted for non-response)
+    _pi_star_d_plus_jsonb jsonb, -- j arrays of (1 × n2_d_plus[j]) (inclusion densities for sampled units in second phase, adjusted for non-response)
+    _pi2_given1_d_plus_jsonb jsonb, -- j arrays of (1 × n2_d_plus[j]) (conditional inclusion probabilities for selection of second phase units, given inclusion in first phase)
+    _n1_jsonb jsonb, -- array of shape (j, 1) with numbers of plots in first phase in each stratum
+    _n2_jsonb jsonb, -- array of shape (j, 1) with numbers of plots in second phase in each stratum
+    _gbeta1_jsonb jsonb, -- j arrays of (p1 × n2_d[j]) (g-beta1 matrices for each stratum, as computed by htc_gbeta)
     OUT total2p double precision,
     OUT total2p_var double precision,
     OUT var_due2first_phase double precision,
@@ -210,7 +210,7 @@ for j in range(_j):
 
     z1_d_s2_sparse = csr_matrix(z1_d_s2[j])
     z1_d_plus_sparse = csc_matrix(z1_d_plus[j])
-    gbeta1_sparse = csc_matrix(gbeta1[j])
+    gbeta1_sparse = csc_matrix(gbeta1[j]) # using just part of gbeta1 corresponding to stratum so u and rho can be computed  with the right dimensionality 
 
     e_d = csr_matrix(y_d[j]) - (z1_d_s2_sparse.T @ beta).T
     e_d_plus = csr_matrix(y_d_plus[j]) - (z1_d_plus_sparse.T @ beta).T
@@ -219,7 +219,7 @@ for j in range(_j):
     e_d_plus = e_d_plus.toarray().ravel()
 
     u = (delta_z1_sparse.T @ gbeta1_sparse).toarray().ravel()
-    if u.size == 1:
+    if u.size == 1: # if there is only one element in u (one single point in stratum and one single auxiliary) then make u a scalar, because e_d_plus is scalar too
         u = u[0]
     # Element-wise vector multiplication
     rho = e_d + u * e_d_plus
@@ -238,3 +238,11 @@ total2p_var = var_due2first_phase + var_due2second_phase
 
 return total2p, total2p_var, var_due2first_phase, var_due2second_phase
 $$ LANGUAGE plpython3u;
+
+COMMENT ON FUNCTION htc_total2p(
+    integer,
+    jsonb, jsonb, jsonb, jsonb, jsonb, 
+    jsonb, jsonb, jsonb, jsonb, jsonb,
+    jsonb, jsonb, jsonb
+)
+IS 'Computes the two-phase total and its variance using the two-phase GREG estimator without exhaustive auxiliaries.';

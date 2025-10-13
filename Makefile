@@ -4,7 +4,8 @@ EXTENSION = htc
 DATA = htc--1.0.sql \
        htc--1.0--1.1.sql \
        htc--1.1--1.2.sql \
-       htc--1.2--2.0.sql
+       htc--1.2--2.0.sql \
+	   htc--2.0--2.1.sql
 
 PGFILEDESC = "htc - extension for computing estimates using Horvitz-Thompson Continuous theorem"
 
@@ -21,7 +22,7 @@ installcheck:
 total2p:
 	psql -d postgres -c "DROP DATABASE IF EXISTS contrib_regression_htc_total2p;" -c "create database contrib_regression_htc_total2p template contrib_regression_htc;"
 	@echo "# +++ regress total2p  +++"
-	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_htc_total2p" REGRESS="fst_htc_gbeta1 fst_htc_total2p"
+	make installcheck REGRESS_OPTS="--use-existing --dbname=contrib_regression_htc_total2p" REGRESS="fst_htc_gbeta fst_htc_total2p"
 
 installcheck-all:
 	make installcheck total2p
