@@ -23,20 +23,34 @@ sudo apt install -y python3-numpy python3-scipy postgresql-plpython3-16 locales
 # Generate C locale 
 sudo locale-gen C
 
-# Configure PostgreSQL - reinitialize with C locale
+# Configure PostgreSQL - install locales and reinitialize with UTF-8
 echo "Configuring PostgreSQL..."
+
+# Install and generate locales first
+sudo apt-get update -qq
+sudo apt-get install -y locales
+# Uncomment en_US.UTF-8 in locale.gen
+sudo sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+sudo locale-gen
+# Set environment locale without update-locale (which can fail)
+export LANG=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
+
 # Stop PostgreSQL service
 sudo service postgresql stop
 
-# Remove old database cluster with wrong locale - force complete cleanup
+# Remove old database cluster - force complete cleanup
 sudo rm -rf /var/lib/postgresql/16/main
 sudo rm -rf /var/lib/postgresql/16/main.*
 sudo mkdir -p /var/lib/postgresql/16
 sudo mkdir -p /var/lib/postgresql/16/main
 sudo chown -R postgres:postgres /var/lib/postgresql/16
 
-# Initialize new database cluster with C locale
-sudo -u postgres /usr/lib/postgresql/16/bin/initdb --locale=C --encoding=UTF8 --auth=trust -D /var/lib/postgresql/16/main
+# Initialize new database cluster with UTF-8 locale
+sudo -u postgres /usr/lib/postgresql/16/bin/initdb --locale=en_US.UTF-8 --encoding=UTF8 --auth=trust -D /var/lib/postgresql/16/main
+
+# Ensure config uses the new data directory
+sudo sed -i "s|data_directory = '.*'|data_directory = '/var/lib/postgresql/16/main'|" /etc/postgresql/16/main/postgresql.conf
 
 # Add vagrant user to pg_hba.conf for network access
 sudo sed -i "/host    all             all             127.0.0.1\/32            scram-sha-256/ a host    all             vagrant         172.0.0.0\/8              scram-sha-256" /etc/postgresql/16/main/pg_hba.conf
